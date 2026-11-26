@@ -12,7 +12,7 @@ import JobSaveBookmark from './job_save_bookmark'
 import { TapCount, KeyCount, SegSteps } from './find_details'
 import JobTrackSync, { clearComputer } from './job_track_sync'
 import { FILL_KEY } from '../lib/jobroom_fill'
-import { nextQuote } from '../lib/job_quotes'
+import { nextQuoteIndex, quoteAt } from '../lib/job_quotes'
 import BackupBar, { notBackedUp } from './job_track_backup'
 import { linkFromHash, merge, dedupe } from '../lib/jobtrack_sync'
 import { parseAd } from '../lib/ad_parse'
@@ -39,8 +39,9 @@ function getString(key: string, lang: 'en' | 'de' | 'fr'): string {
 // the same 3 phrases forever). `seed` picks deterministically so the message
 // doesn't flicker on every re-render, but does change as progress changes.
 // 2026-11-15 owner: a quote left of the Job-Room entries button, new on every visit (src/lib/job_quotes.ts)
-function JobQuote() {
-  const [q] = useState(nextQuote)
+function JobQuote({ lang }: { lang: 'en' | 'de' | 'fr' }) {
+  const [i] = useState(nextQuoteIndex)
+  const q = quoteAt(i, lang)
   return <figure className="jt-quote" title={`${q[0]} - ${q[1]}`}><blockquote>{q[0]} <cite>- {q[1]}</cite></blockquote></figure>
 }
 
@@ -52,6 +53,16 @@ function getStringVariant(key: string, lang: 'en' | 'de' | 'fr', seed: number): 
 }
 
 type App = Application
+
+// 2026-11-24 owner: sample jobs for an empty list (display only, never stored)
+const SAMPLE_JOBS: { company: string; role: string; status: string; date: string }[] = (() => {
+  const day = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10)
+  return [
+    { company: 'Elf Logistics', role: 'Sleigh dispatcher', status: 'offer', date: day(2) },
+    { company: 'North Pole Stables', role: 'Reindeer handler', status: 'interview', date: day(5) },
+    { company: "Santa's Workshop", role: 'Toy maker', status: 'applied', date: day(9) },
+  ]
+})()
 
 // 2026-10-13 owner friction: statuses go stale - still "applied" 4 weeks on
 // usually means a silent no. Flagged so it gets checked before the ORP form.
@@ -1364,7 +1375,7 @@ export default function JobTrack() {
 
 
         <div className="toolbar jt-secondary-actions">
-          {lang === 'en' && <JobQuote />}
+          <JobQuote lang={lang} />
           <div className="toolbar-primary">
             {/* 2026-10-13 owner: ORP proofs (716.007 PDF + Job-Room) in one tap */}
             <button className="btn-secondary export-btn orp-btn" title={orpButtonLabel()} onClick={() => openOrp()}>
@@ -1473,7 +1484,21 @@ export default function JobTrack() {
               <th data-ux-column="actions"><HeaderIcon col="actions" />{t('table.actions')}</th>
             </tr></thead>
             <tbody>
-              {filtered.length === 0 && <tr><td colSpan={7} style={{ textAlign: 'center', color: '#a0a0b0', padding: '2rem' }}>{t(searchText.trim() ? 'find.empty' : 'table.empty')}</td></tr>}
+              {filtered.length === 0 && (apps.length > 0 || searchText.trim()) && <tr><td colSpan={7} style={{ textAlign: 'center', color: '#a0a0b0', padding: '2rem' }}>{t(searchText.trim() ? 'find.empty' : 'table.empty')}</td></tr>}
+              {/* 2026-11-24 owner: new users saw an empty list - 3 greyed sample rows while the list is empty.
+                  Shown only, never saved: nothing to delete, never in a report, backup or sync. */}
+              {apps.length === 0 && !searchText.trim() && <>
+                {SAMPLE_JOBS.map(j => (
+                  <tr key={j.company} className="jt-sample-row" aria-label={t('sample.tag')}>
+                    <td data-label={t('table.role')} className="jt-cell-role"><CellLabel col="role">{t('table.role')}</CellLabel><span className="jt-sample-tag">{t('sample.tag')}</span> <span className="jt-one">{j.role}</span></td>
+                    <td data-label={t('table.company')} className="jt-cell-company"><CellLabel col="company">{t('table.company')}</CellLabel><span className="jt-one">{j.company}</span></td>
+                    <td data-label={t('table.date')} className="jt-cell-date"><CellLabel col="date">{t('table.date')}</CellLabel><span>{j.date}</span></td>
+                    <td data-label={t('table.status')} className="jt-cell-status"><CellLabel col="status">{t('table.status')}</CellLabel><span className={`status-badge status-${j.status}`}><StatusIcon status={j.status} />{STATUS_PLAIN[j.status]}</span></td>
+                    <td colSpan={3} />
+                  </tr>
+                ))}
+                <tr className="jt-sample-hint"><td colSpan={7}>{t('sample.hint')} <button type="button" className="btn" onClick={openAdd}>{t('sample.add')}</button></td></tr>
+              </>}
               {filtered.map(a => (
                 <Fragment key={a.id}>
                 {/* 2026-11-15 owner: a tab on the period line says what it means - the jobs above it count for this period */}
@@ -1534,7 +1559,7 @@ export default function JobTrack() {
           <span>{sponsor ? <><b>{sponsor.name}</b> {sponsor.text}</> : <><b>{t('ad.yoursH')}</b> {t('ad.yours')}</>}</span>
         </a>}
         {/* 2026-11-15 owner: Business Pro - job seekers stay free, businesses pay (website only) */}
-        {!isApp() && <p className="jt-biz-link"><a href="/jobtrack/business" target="_blank" rel="noopener noreferrer">For coaches and agencies: JobTrack Business Pro</a></p>}
+        {!isApp() && <p className="jt-biz-link"><a href="/jobtrack/business" target="_blank" rel="noopener noreferrer">{t('biz.link')}</a></p>}
 
         <p className="jt-sponsor-privacy">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>

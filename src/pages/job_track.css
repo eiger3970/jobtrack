@@ -1841,3 +1841,9 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .fd-grow { flex-wrap: nowrap; }
 .fd-grow .fd-gimg { flex: 1 1 0; min-width: 0; max-height: none; }
 .fd-gimg.fd-gimg-big, .fd-grow .fd-gimg.fd-gimg-big { width: auto; max-width: 100%; }
+
+/* 2026-11-24 sample rows for an empty list (display only, never stored) */
+.applications-table tr.jt-sample-row td { opacity: 0.45; font-style: italic; }
+.jt-sample-tag { font-style: normal; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; border: 1px dashed currentColor; border-radius: 4px; padding: 0 0.35rem; margin-right: 0.35rem; }
+.applications-table tr.jt-sample-hint td { text-align: center; color: #a0a0b0; padding: 1.2rem 0.5rem; }
+.applications-table tr.jt-sample-hint .btn { margin-left: 0.6rem; }
