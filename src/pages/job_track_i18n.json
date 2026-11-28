@@ -793,6 +793,10 @@
       "de": "Verwendeter Lebenslauf (Dateiname oder Notiz, z. B. \"direkt im Formular eingegeben\")",
       "fr": "CV utilisé (nom de fichier ou note, p. ex. \"saisi directement dans le formulaire\")"
     },
+    "field.versionInfo.label": {"en": "CV used, Cover letter used"},
+    "field.versionInfo.1": {"en": "Type any name, eg anna_meier_cv_hotel.pdf"},
+    "field.versionInfo.2": {"en": "Next job: click the box, pick from the list"},
+    "field.versionInfo.3": {"en": "Pro: stats on which CV gets the most replies"},
     "field.cover": {
       "en": "Cover letter used (filename, or a note e.g. \"typed into website form\")",
       "de": "Verwendetes Anschreiben (Dateiname oder Notiz, z. B. \"direkt im Formular eingegeben\")",

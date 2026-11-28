@@ -1847,3 +1847,19 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jt-sample-tag { font-style: normal; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; border: 1px dashed currentColor; border-radius: 4px; padding: 0 0.35rem; margin-right: 0.35rem; }
 .applications-table tr.jt-sample-hint td { text-align: center; color: #a0a0b0; padding: 1.2rem 0.5rem; }
 .applications-table tr.jt-sample-hint .btn { margin-left: 0.6rem; }
+
+/* 2026-11-28: CV field + info blurb on one row; popover opens leftwards from the right edge */
+.jt-field-tip { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 1rem; }
+.modal-content .jt-field-tip > input { margin-bottom: 0; }
+.jt-field-tip > input { flex: 1; min-width: 0; }
+.jt-field-tip .info-tip-popover { left: auto; right: 0; }
+.jt-ver-info { display: flex; flex-direction: column; gap: 0.6rem; }
+.jt-ver-mock { display: flex; flex-direction: column; width: calc(100% - 1.5rem); margin-left: 1.5rem; border: 1px solid #3a3a55; border-radius: 6px; overflow: hidden; font-size: .68rem; }
+.jt-ver-box { display: flex; justify-content: space-between; padding: 0.35rem 0.5rem; background: #03020a; color: #9a98b0; }
+.jt-ver-opt { padding: 0.3rem 0.5rem; background: #24243a; color: #f0eeff; border-top: 1px solid #3a3a55; }
+.jt-ver-opt:nth-child(2) { background: #00ff4133; }
+.jt-ver-stat { display: flex; flex-direction: column; width: calc(100% - 1.5rem); margin-left: 1.5rem; box-sizing: border-box; padding: 0.45rem 0.6rem; border: 1px solid #00ff41; border-radius: 6px; background: #03020a; }
+.jt-ver-stat-k { font-size: .62rem; color: #9a98b0; text-transform: uppercase; letter-spacing: .04em; }
+.jt-ver-stat-v { font-size: 1.1rem; font-weight: 700; color: #00ff41; line-height: 1.2; }
+.jt-ver-stat-s { font-size: .62rem; color: #f0eeff; }
+.info-popover-list li.jt-ver-pic { display: block; }

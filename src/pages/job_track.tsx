@@ -1656,8 +1656,24 @@ export default function JobTrack() {
             <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
               {STATUS_MENU.map(s => <option key={s} value={s} title={s === 'technical' ? t('status.technical.hint') : undefined}>{STATUS_PLAIN[s]}</option>)}
             </select>
-            <input type="text" placeholder={t('field.cv')} value={form.cv} onChange={e => setForm(f => ({ ...f, cv: e.target.value }))} />
-            <input type="text" placeholder={t('field.cover')} value={form.cover} onChange={e => setForm(f => ({ ...f, cover: e.target.value }))} />
+            {/* 2026-11-28 owner: version names are new to job seekers with 1 CV - info blurb next to the CV field (feeds Pro's Best CV card) */}
+            <div className="jt-field-tip">
+              <input type="text" list="jt-cv-names" placeholder={t('field.cv')} value={form.cv} onChange={e => setForm(f => ({ ...f, cv: e.target.value }))} />
+              <InfoTip label={t('field.versionInfo.label')} icon={<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></>} text={<span className="jt-ver-info">
+                <span className="info-popover-title">{t('field.versionInfo.label')}</span>
+                <ul className="info-popover-list">
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg><span>{t('field.versionInfo.1')}</span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg><span>{t('field.versionInfo.2')}</span></li>
+                  <li className="jt-ver-pic"><span className="jt-ver-mock" aria-hidden="true"><span className="jt-ver-box">CV used<span className="jt-ver-caret">▾</span></span><span className="jt-ver-opt">anna_meier_cv_hotel.pdf</span><span className="jt-ver-opt">anna_meier_cv_kitchen.pdf</span></span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><path d="M7 16v-3M12 16V8M17 16v-6" /></svg><span>{t('field.versionInfo.3')}</span></li>
+                  <li className="jt-ver-pic"><span className="jt-ver-stat" aria-hidden="true"><span className="jt-ver-stat-k">Best CV <span className="jt-pro-tag">Pro</span></span><span className="jt-ver-stat-v">50%</span><span className="jt-ver-stat-s">anna_meier_cv_hotel.pdf · sent 8x, 4 replies</span></span></li>
+                </ul>
+              </span>} />
+            </div>
+            <input type="text" list="jt-cover-names" placeholder={t('field.cover')} value={form.cover} onChange={e => setForm(f => ({ ...f, cover: e.target.value }))} />
+            {/* 2026-11-28 owner: any name is fine, it only has to match - offer the names already used so nobody retypes or worries */}
+            <datalist id="jt-cv-names">{[...new Set(apps.map(a => a.cv.trim()).filter(Boolean))].map(n => <option key={n} value={n} />)}</datalist>
+            <datalist id="jt-cover-names">{[...new Set(apps.map(a => a.cover.trim()).filter(Boolean))].map(n => <option key={n} value={n} />)}</datalist>
             <label className="modal-label">{t('field.nextDate')}</label>
             <input type="date" value={form.nextDate} onChange={e => setForm(f => ({ ...f, nextDate: e.target.value }))} />
             {/* 2026-09-25: user couldn't find Notes - an unlabelled box at the bottom. */}
