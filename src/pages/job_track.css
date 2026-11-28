@@ -1863,3 +1863,21 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jt-ver-stat-v { font-size: 1.1rem; font-weight: 700; color: #00ff41; line-height: 1.2; }
 .jt-ver-stat-s { font-size: .62rem; color: #f0eeff; }
 .info-popover-list li.jt-ver-pic { display: block; }
+/* 2026-11-28: Free vs Pro table in the Pro box - icons and ticks, few words */
+.jt-fvp { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: .78rem; }
+.jt-fvp th, .jt-fvp td { padding: 0.4rem 0.4rem; border-bottom: 1px solid #2a2a3a; text-align: center; vertical-align: middle; }
+.jt-fvp tbody th { text-align: left; font-weight: 400; color: #f0eeff; }
+.jt-fvp thead th { color: #9a98b0; font-weight: 700; }
+.jt-fvp thead th:last-child { color: #ffb000; }
+.jt-fvp-k { display: inline-flex; align-items: center; gap: 0.5rem; }
+.jt-fvp-k svg { width: 18px; height: 18px; color: #00ff41; flex-shrink: 0; }
+.jt-fvp-tick { width: 18px; height: 18px; color: #9a98b0; }
+.jt-fvp-tick.on, .jt-fvp-pro { color: #ffb000; font-weight: 700; }
+.jt-fvp-no { color: #4a4860; font-weight: 700; }
+/* 2026-11-28 owner: Pro button top right, amber like LocalSync's Upgrades */
+.jt-pro-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: .5rem; border: 1px solid #ffb000; border-radius: 8px; background: none; color: #ffb000; cursor: pointer; }
+.jt-pro-dialog { max-width: 640px; }
+.jt-packs { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid #2a2a3a; }
+.jt-packs h3 { color: #ffb000; font-size: .9rem; margin: 0 0 0.3rem; }
+.jt-packs-hint { font-size: .75rem; color: #9a98b0; margin: 0 0 0.6rem; }
+.jt-packs-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }

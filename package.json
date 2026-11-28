@@ -15,6 +15,7 @@
     "@capacitor/local-notifications": "^7.0.7",
     "@capacitor/preferences": "^7.0.4",
     "@capacitor/share": "^7.0.4",
+    "@revenuecat/purchases-capacitor": "^11.3.3",
     "@types/qrcode": "^1.5.6",
     "jsqr": "^1.4.0",
     "pdf-lib": "^1.17.1",

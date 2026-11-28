@@ -5,7 +5,10 @@ import { SPONSORS } from '../lib/jobtrack_sponsors'
 import { useLanguage } from '../context/language'
 import jobTrackI18n from './job_track_i18n.json'
 import './job_track.css'
-import JobTrackPro from './job_track_pro'
+import JobTrackPro, { PRO_KEY } from './job_track_pro'
+import { useProKey, buyPro } from '../lib/pro'
+import { CREDIT_PACKS, packScope } from '../lib/credit_packs'
+import { useBuyCreditsLive } from '../lib/ai_find'
 import { type Application, type OrpMethod, ORP_DEFAULTS, jobRoomEntry, jobRoomMissing } from '../lib/orp'
 import OrpPanel from './orp_panel'
 import JobSaveBookmark from './job_save_bookmark'
@@ -356,9 +359,13 @@ export default function JobTrack() {
   // 2026-11-15 owner: the sponsor line follows the same country as the Job-Room button
   const sponsorCountry = (() => { let c = ''; try { c = (localStorage.getItem('kworld_jobtrack_country') || '').toUpperCase() } catch { /* private mode */ } return c || btnCountry })()
   const sponsor = SPONSORS[sponsorCountry]
-  useAdView(adSponsor, 'jobtrack:sponsor:' + (sponsor ? sponsorCountry : 'yours'), !!sponsor || !isApp())
+  useAdView(adSponsor, 'jobtrack:sponsor:' + (sponsor ? sponsorCountry : 'yours'), true)   // 2026-11-28 owner: shown in the app too, also for Pro
   function openOrp(cleanup = false) { setOrpCleanup(cleanup); setOrpPanel(true) }
   const settingsDialogRef = useRef<HTMLDialogElement>(null)
+  // 2026-11-28 owner: Pro button top right, amber, like LocalSync's Upgrades button; gone once Pro is bought
+  const proDialogRef = useRef<HTMLDialogElement>(null)
+  const hasPro = useProKey(PRO_KEY, 'jobtrack-pro-').pro
+  const buyLive = useBuyCreditsLive()
   const [whereOpen, setWhereOpen] = useState(false)
   const [minimal, setMinimal] = useState(() => readStored(MIN_STORAGE) !== '0' || (import.meta.env.DEV && typeof window !== 'undefined' && window.location.search.includes('min')))
   useEffect(() => { try { localStorage.setItem(MIN_STORAGE, minimal ? '1' : '0') } catch { /* private mode */ } }, [minimal])
@@ -1174,7 +1181,8 @@ export default function JobTrack() {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d={minimal ? 'M3 5v14h18V5H3zm16 6H5V7h14v4zM5 17v-4h14v4H5z' : 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z'} /></svg>
             <span>{minimal ? MIN_LABEL[lang].full : MIN_LABEL[lang].min}</span>
           </button>
-          <button type="button" className="jt-settings-toggle" aria-label={t('settings.title')} title={t('settings.title')} onClick={() => settingsDialogRef.current?.showModal()}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#0f0d1a"/><circle cx="15" cy="17" r="3" fill="#0f0d1a"/></svg></button></span>
+          <button type="button" className="jt-settings-toggle" aria-label={t('settings.title')} title={t('settings.title')} onClick={() => settingsDialogRef.current?.showModal()}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#0f0d1a"/><circle cx="15" cy="17" r="3" fill="#0f0d1a"/></svg></button>
+          {(!hasPro || isApp()) && <button type="button" className="jt-pro-toggle" aria-label="Pro" title="Pro" onClick={() => proDialogRef.current?.showModal()}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.68 13.69 12 11.93l2.31 1.76-.88-2.85L15.75 9h-2.84L12 6.19 11.09 9H8.25l2.31 1.84-.88 2.85zM20 10c0-4.42-3.58-8-8-8s-8 3.58-8 8c0 2.03.76 3.87 2 5.28V23l6-2 6 2v-7.72c1.24-1.41 2-3.25 2-5.28zm-8-6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6 2.69-6 6-6z" /></svg></button>}</span>
         </h1>
         {/* 2026-11-09 owner: website or app, three lines with icons (website only; the app itself needs no pitch) */}
         {!isApp() && whereOpen && <div className="jt-where"><ul>
@@ -1250,6 +1258,13 @@ export default function JobTrack() {
           <div className="stat-card"><div className="stat-number">{apps.length}</div><div className="stat-label"><HeaderIcon col="list" />{t('stat.total')}</div></div>
           {Object.entries(counts).map(([s, n]) => <div key={s} className="stat-card"><div className="stat-number">{n}</div><div className={`stat-label jt-sc-${s}`}><StatusIcon status={s} />{STATUS_PLAIN[s] || s}</div></div>)}
         </div>
+        <dialog ref={proDialogRef} className="jt-notes-dialog jt-pro-dialog" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close() }}>
+          <JobTrackPro apps={apps} lang={lang} />
+          {/* 2026-11-28 owner: AI find packs always reachable here (App Review must find every purchase), not only on busy days */}
+          {(isApp() || buyLive) && <section className="jt-packs"><h3>AI finds packs</h3><p className="jt-packs-hint">Keep working on busy days. Bigger pack, less per find.</p>
+            <div className="jt-packs-row">{CREDIT_PACKS.map(p => <button key={p.finds} type="button" className="btn btn-glow" onClick={() => buyPro({ scope: packScope(p.finds), amount: p.usd, title: `JobTrack AI finds (${p.finds})`, subtitle: `${p.finds} AI finds` })}><b>{p.finds}</b> finds{isApp() ? '' : ` - US$${p.usd.toFixed(2)}`}</button>)}</div></section>}
+          <div className="jt-notes-buttons"><button type="button" onClick={() => proDialogRef.current?.close()}>{t('close')}</button></div>
+        </dialog>
         <dialog ref={settingsDialogRef} className="jt-notes-dialog jt-settings-dialog" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close() }}>
           <h2>{t('settings.title')}</h2>
           {/* 2026-11-15 owner: app language - follows the phone until picked here (the website has the flag in the menu) */}
@@ -1554,8 +1569,8 @@ export default function JobTrack() {
         </div>
 
         {/* 2026-11-15 owner: one sponsor line under the jobs table (no new row at the top); empty slot = "Your ad here" on the website only */}
-        {(sponsor || !isApp()) && <a className={'orp-ad jt-sponsor' + (sponsor ? '' : ' orp-ad-you')} ref={adSponsor} onClick={() => countAdClick('jobtrack:sponsor:' + (sponsor ? sponsorCountry : 'yours'))}
-          href={sponsor ? sponsor.url : '/contact?help=1&focus=contact&msg=' + encodeURIComponent('I would like to sponsor JobTrack' + (sponsorCountry ? ' in ' + sponsorCountry : '') + '.')} target="_blank" rel={sponsor ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>
+        {<a className={'orp-ad jt-sponsor' + (sponsor ? '' : ' orp-ad-you')} ref={adSponsor} onClick={() => countAdClick('jobtrack:sponsor:' + (sponsor ? sponsorCountry : 'yours'))}
+          href={sponsor ? sponsor.url : (isApp() ? 'https://kworld.space' : '') + '/contact?help=1&focus=contact&msg=' + encodeURIComponent('I would like to sponsor JobTrack' + (sponsorCountry ? ' in ' + sponsorCountry : '') + '.')} target="_blank" rel={sponsor ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>
           <span>{sponsor ? <><b>{sponsor.name}</b> {sponsor.text}</> : <><b>{t('ad.yoursH')}</b> {t('ad.yours')}</>}</span>
         </a>}
         {/* 2026-11-15 owner: Business Pro - job seekers stay free, businesses pay (website only) */}

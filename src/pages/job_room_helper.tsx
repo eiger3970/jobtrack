@@ -149,7 +149,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
   // the card on screen is what Job-Room fill (on Job-Room) picks up
   // 2026-10-19 owner: auto fill is the paid tier (US$5 once), 1 free job as a trial; the fill window checks the trial on the server
   const { pro: webPro } = useProKey(PRO_KEY, 'jobtrack-pro-')
-  const pro = webPro || isApp()
+  const pro = webPro   // 2026-11-28 owner: the app is free + in-app purchases, Pro comes from a bought key like on the web
   const allEntered = rows.every(r => !!r.jobroomDone)
   const readyForForm = missing.length === 0 || allEntered
   const enteringForm = !cleanupOnly && readyForForm && fillReady

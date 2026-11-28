@@ -1,4 +1,3 @@
-import { isApp } from '../lib/platform'
 import { buyPro, makeL, ProBox, useProKey } from '../lib/pro'
 
 // 2026-10-06: JobTrack Pro, $5 once (Kevin: "More Pro tiers", like
@@ -46,12 +45,37 @@ function calendarFile(apps: App[], L: ReturnType<typeof makeL>) {
   return { count: events.length, text: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//kworld.space//JobTrack//EN', ...events, 'END:VCALENDAR'].join('\r\n') }
 }
 
+// 2026-11-28 owner: Free vs Pro at a glance, next to the Buy button (English only for now). "Less text, more images":
+// an icon per row, ticks and dashes instead of words. Free stays fully usable, Pro is more convenient.
+const I = (d: string) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+const FVP: [ReturnType<typeof I>, string, string, string][] = [
+  [I('M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'), 'Job list', 'y', 'y'],
+  [I('M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5'), 'Sync + backup', 'y', 'y'],
+  [I('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5'), 'Job-Room report', 'y', 'y'],
+  [I('M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM21 21l-4.3-4.3'), 'AI finds', 'Unlimited', '+20 busy days'],
+  [I('M13 2 3 14h9l-1 8 10-12h-9z'), 'Job-Room auto fill', '3 jobs', 'y'],
+  [I('M3 3v18h18M7 16v-3M12 16V8M17 16v-6'), 'Best CV stats', '-', 'y'],
+  [I('M19 5 5 19M6.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 15a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'), 'Reply rates', '-', 'y'],
+  [I('M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18'), 'Follow-ups in calendar', '-', 'y'],
+  [I('M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6'), 'Ads', 'All', '1 line'],
+]
+const cell = (v: string, pro: boolean) => v === 'y'
+  ? <svg className={'jt-fvp-tick' + (pro ? ' on' : '')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-label="yes"><path d="M20 6 9 17l-5-5" /></svg>
+  : v === '-' ? <span className="jt-fvp-no" aria-label="no">-</span> : <span className={pro ? 'jt-fvp-pro' : ''}>{v}</span>
+function FreeVsPro() {
+  return (
+    <table className="jt-fvp">
+      <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
+      <tbody>{FVP.map(([icon, k, f, p]) => <tr key={k}><th scope="row"><span className="jt-fvp-k">{icon}{k}</span></th><td>{cell(f, false)}</td><td>{cell(p, true)}</td></tr>)}</tbody>
+    </table>
+  )
+}
+
 export default function JobTrackPro({ apps, lang }: { apps: App[]; lang: string }) {
   const L = makeL(lang)
-  // App Store build: paid once at download, so Pro is included - Apple allows
-  // no PayPal / Lightning purchase inside an app (guideline 3.1.1).
+  // 2026-11-28 owner: the App Store app is free + in-app purchases; Buy goes through Apple there (lib/pro buyPro -> lib/iap).
   const { pro: webPro } = useProKey(PRO_KEY, 'jobtrack-pro-')
-  const pro = webPro || isApp()
+  const pro = webPro   // 2026-11-28 owner: the app is free + in-app purchases, Pro comes from a bought key like on the web
   const total = apps.length
   const replied = apps.filter(a => REPLIED.includes(a.status)).length
   const interviewed = apps.filter(a => INTERVIEWED.includes(a.status)).length
@@ -95,8 +119,8 @@ export default function JobTrackPro({ apps, lang }: { apps: App[]; lang: string 
           <p className="jt-pro-hint">{L('Opens in your phone or computer calendar - a reminder at 9:00 on each Next date. Download again after changes.', 'Öffnet sich im Kalender von Telefon oder Computer - Erinnerung um 9:00 an jedem Nächsten Datum. Nach Änderungen neu laden.', "S'ouvre dans le calendrier du téléphone ou de l'ordinateur - rappel à 9h00 à chaque date Suivante. Retéléchargez après chaque changement.")}</p>
         </div>
       ) : (
-        <ProBox L={L} scopePrefix="jobtrack-pro-" title="JobTrack Pro" amount={PRO_USD}
-          why={L('See which CV and letter actually get replies, and never miss a follow-up - so every application counts.', 'Sieh, welcher Lebenslauf und welches Anschreiben wirklich Antworten bekommen, und verpasse kein Nachfassen - damit jede Bewerbung zählt.', "Voyez quel CV et quelle lettre obtiennent vraiment des réponses, et ne manquez aucune relance - pour que chaque candidature compte.")}
+        <ProBox L={L} compact scopePrefix="jobtrack-pro-" title="JobTrack Pro" amount={PRO_USD}
+          why={L('See which CV gets replies. Never miss a follow-up.', 'Sieh, welcher Lebenslauf Antworten bekommt. Verpasse kein Nachfassen.', 'Voyez quel CV obtient des réponses. Ne manquez aucune relance.')}
           get={[
             L('Best CV and cover letter - which version gets the most replies', 'Bester Lebenslauf und Anschreiben - welche Version die meisten Antworten bekommt', 'Meilleur CV et lettre - quelle version obtient le plus de réponses'),
             L('Reply and interview rates, worked out for you', 'Antwort- und Interviewquote, für dich berechnet', "Taux de réponse et d'entretien, calculés pour vous"),
@@ -107,7 +131,9 @@ export default function JobTrackPro({ apps, lang }: { apps: App[]; lang: string 
             L('Free features, never taken away - JobTrack stays free', 'Gratis-Funktionen, nie weggenommen - JobTrack bleibt gratis', 'Fonctions gratuites, jamais retirées - JobTrack reste gratuit'),
             L('Payments, never again - one time only', 'Zahlungen, nie wieder - nur einmal', 'Paiements, plus jamais - une seule fois'),
           ]}
-          onBuy={() => buyPro({ scope: PRO_SCOPE, amount: PRO_USD, title: 'JobTrack Pro', subtitle: L('Best CV + reply rates + Job-Room autofill, for good', 'Bester Lebenslauf + Antwortquoten + Job-Room-Ausfüllen, für immer', 'Meilleur CV + taux de réponse + remplissage Job-Room, pour toujours') })} />
+          onBuy={() => buyPro({ scope: PRO_SCOPE, amount: PRO_USD, title: 'JobTrack Pro', subtitle: L('Best CV + reply rates + Job-Room autofill, for good', 'Bester Lebenslauf + Antwortquoten + Job-Room-Ausfüllen, für immer', 'Meilleur CV + taux de réponse + remplissage Job-Room, pour toujours') })}>
+          <FreeVsPro />
+        </ProBox>
       )}
     </section>
   )

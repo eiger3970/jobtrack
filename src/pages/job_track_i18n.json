@@ -17,8 +17,8 @@
     "entry.useCount": {"en": "Taps per job", "de": "Tipps pro Bewerbung", "fr": "Appuis par candidature"},
     "jr.manualEntry": {"en": "Copy the fields into Job-Room for {month}.", "de": "Felder für {month} in Job-Room kopieren.", "fr": "Copiez les champs dans Job-Room pour {month}."},
     "entry.useManual": {"en": "Use manual fill instead", "de": "Stattdessen manuell ausfüllen", "fr": "Utiliser le remplissage manuel"},
-    "entry.autofillInfo": {"en": "$5 once forever. Review before submitting to Job-Room.", "de": "$5 einmalig für immer. Vor dem Absenden an Job-Room prüfen.", "fr": "5 $ une seule fois pour toujours. Vérifier avant l'envoi à Job-Room."},
-    "entry.autofill": {"en": "Job-Room form auto fill (1 free auto-fill)", "de": "Job-Room-Formular automatisch ausfüllen (1 kostenloses Auto-Ausfüllen)", "fr": "Remplissage automatique du formulaire Job-Room (1 remplissage gratuit)"},
+    "entry.autofillInfo": {"en": "Then Pro, once for good. Review before submitting to Job-Room.", "de": "Danach Pro, einmalig für immer. Vor dem Absenden an Job-Room prüfen.", "fr": "Ensuite Pro, une seule fois pour toujours. Vérifier avant l'envoi à Job-Room."},
+    "entry.autofill": {"en": "Job-Room form auto fill (3 free auto fills)", "de": "Job-Room-Formular automatisch ausfüllen (3 kostenlose Auto-Ausfüllen)", "fr": "Remplissage automatique du formulaire Job-Room (3 remplissages gratuits)"},
     "entry.manualInfo": {"en": "Free. Copy each field into Job-Room.", "de": "Kostenlos. Felder einzeln in Job-Room kopieren.", "fr": "Gratuit. Copier chaque champ dans Job-Room."},
     "details.choose": {"en": "Missing application details in JobTrack", "de": "Fehlende Bewerbungsangaben in JobTrack", "fr": "Informations de candidature manquantes dans JobTrack"},
     "details.ai": {"en": "AI - search when I choose a job", "de": "KI - beim Auswählen einer Bewerbung suchen", "fr": "IA - rechercher lorsque je choisis une candidature"},
@@ -2306,9 +2306,9 @@
       "fr": "Appuyez sur les boutons, termes de recherche préremplis"
     },
     "jr.trial": {
-      "en": "Your first auto fill is free: just use the Job-Room fill bookmark below. After that, Pro is US$5 once.",
-      "de": "Das erste automatische Ausfüllen ist gratis: einfach das Lesezeichen Job-Room fill unten benutzen. Danach Pro für US$5 einmalig.",
-      "fr": "Le premier remplissage automatique est gratuit : utilisez simplement le marque-page Job-Room fill ci-dessous. Ensuite, Pro coûte US$5 une fois."
+      "en": "Your first 3 auto fills are free: just use the Job-Room fill bookmark below. After that, get Pro (once).",
+      "de": "Die ersten 3 automatischen Ausfüllen sind gratis: einfach das Lesezeichen Job-Room fill unten benutzen. Danach Pro (einmalig).",
+      "fr": "Les 3 premiers remplissages automatiques sont gratuits : utilisez simplement le marque-page Job-Room fill ci-dessous. Ensuite, Pro (une fois)."
     },
     "jr.proBtn": {
       "en": "Get Pro - US$5",

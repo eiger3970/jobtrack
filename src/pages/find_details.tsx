@@ -605,7 +605,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   const [rej, setRej] = useState(false)
   const { pro: webPro, tok } = useProKey(PRO_KEY, 'jobtrack-pro-')
   const app = isApp()
-  const pro = webPro || app
+  const pro = webPro   // 2026-11-28 owner: the app no longer gets Pro by itself (in-app purchases)
   const [ai, setAi] = useState<AiState>('idle')
   const [trialUsed, setTrialUsed] = useState(aiTrialUsed)
   const [freeResult, setFreeResult] = useState(false)

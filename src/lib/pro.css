@@ -20,3 +20,6 @@
 .pro-free-row .pro-free-eye { padding: .5rem .6rem; display: inline-flex; align-items: center; justify-content: center; }
 /* 2026-11-05 owner: the example must look like a hint, not fixed text - grey italic, small, left, fully visible */
 .pro-free-row input::placeholder { color: #6e6a90; font-style: italic; font-size: .85rem; text-align: left; opacity: 1; }
+
+/* 2026-11-28: App Store Restore purchases (Apple requires it for one-time purchases) */
+.pro-box-restore { display: block; margin: 0.6rem auto 0; background: none; border: none; color: #9a98b0; text-decoration: underline; font: inherit; font-size: .8rem; cursor: pointer; }

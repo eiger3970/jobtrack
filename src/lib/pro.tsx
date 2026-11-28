@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { getOwnerPassphrase, setOwnerPassphrase, clearOwnerPassphrase } from './owner_passphrase'
 import './pro.css'
+import { isApp } from './platform'
 
 // 2026-10-06: one-time Pro unlocks (Transfer Pro pattern, reused per tool).
 // The buyer's signed link (<page>?t=...) is kept in this browser and checked
@@ -69,6 +70,14 @@ export async function ownerPassphraseFor(scopePrefix: string): Promise<string> {
 }
 
 export function buyPro(o: { scope: string; amount: number; title: string; subtitle: string }) {
+  // 2026-11-28 owner: in the App Store app every purchase goes through Apple (guideline 3.1.1), see lib/iap.ts
+  if (isApp()) {
+    void import('./iap').then(({ iapBuy }) => iapBuy(o.scope)).then(r => {
+      if (r.ok || r.why === 'cancelled') return
+      alert(r.why === 'unavailable' ? 'Purchases are not available yet. Please try again later.' : 'The purchase did not finish: ' + (r.detail ?? 'unknown error') + '.')
+    })
+    return
+  }
   const open = () => (window as any).PaymentModal?.open({
     title: o.title, subtitle: o.subtitle, amount: o.amount, currency: 'USD', scope: o.scope,
     methods: ['lightning', 'bmc', 'liberapay', 'paypal'],
@@ -138,8 +147,9 @@ export function FreeEntry({ L, scopePrefix }: { L: Tx; scopePrefix: string }) {
   )
 }
 
-export function ProBox({ L, title, why, amount, get, never, onBuy, children, scopePrefix }: {
+export function ProBox({ L, title, why, amount, get, never, onBuy, children, scopePrefix, compact }: {
   L: Tx; title: string; why: string; amount: number; get: string[]; never: string[]; onBuy: () => void; children?: ReactNode; scopePrefix?: string
+  compact?: boolean   // 2026-11-28 owner (JobTrack): less text, more images - the children (a picture table) replace the word lists
 }) {
   const az = (xs: string[]) => [...xs].sort((a, b) => a.localeCompare(b))
   return (
@@ -147,12 +157,13 @@ export function ProBox({ L, title, why, amount, get, never, onBuy, children, sco
       <h3>{STAR} {title}</h3>
       <p className="pro-box-why">{why}</p>
       <dl>
-        <dt>{L('You pay', 'Du zahlst', 'Vous payez')}</dt><dd>US${amount}, {L('once - no subscription. Your payment method converts it to your local currency.', 'einmal - kein Abo. Ihre Zahlungsart rechnet in Ihre Währung um.', "une fois - pas d'abonnement. Votre moyen de paiement convertit dans votre devise.")}</dd>
-        <dt>{L('You get', 'Du bekommst', 'Vous recevez')}</dt><dd><ul>{az(get).map(g => <li key={g}>{g}</li>)}</ul></dd>
-        <dt>{L('We never', 'Wir nie', 'Jamais')}</dt><dd><ul>{az(never).map(g => <li key={g}>{g}</li>)}</ul></dd>
+        <dt>{L('You pay', 'Du zahlst', 'Vous payez')}</dt><dd>{isApp() ? L('Once, in your App Store currency - no subscription.', 'Einmal, in deiner App-Store-Währung - kein Abo.', "Une fois, dans la devise de l'App Store - pas d'abonnement.") : <>US${amount}, {L('once - no subscription. Your payment method converts it to your local currency.', 'einmal - kein Abo. Ihre Zahlungsart rechnet in Ihre Währung um.', "une fois - pas d'abonnement. Votre moyen de paiement convertit dans votre devise.")}</>}</dd>
+        {!compact && <><dt>{L('You get', 'Du bekommst', 'Vous recevez')}</dt><dd><ul>{az(get).map(g => <li key={g}>{g}</li>)}</ul></dd>
+        <dt>{L('We never', 'Wir nie', 'Jamais')}</dt><dd><ul>{az(never).map(g => <li key={g}>{g}</li>)}</ul></dd></>}
       </dl>
       {children}
-      <button type="button" className="pro-box-btn" onClick={onBuy}>{L(`Get Pro - $${amount}`, `Pro holen - $${amount}`, `Obtenir Pro - $${amount}`)}</button>
+      <button type="button" className="pro-box-btn" onClick={onBuy}>{isApp() ? L('Get Pro', 'Pro holen', 'Obtenir Pro') : L(`Get Pro - $${amount}`, `Pro holen - $${amount}`, `Obtenir Pro - $${amount}`)}</button>
+      {isApp() && <button type="button" className="pro-box-restore" onClick={() => { void import('./iap').then(({ iapRestore }) => iapRestore()).then(r => alert(!r.ok ? 'Restore did not work. Check the internet connection and try again.' : r.found ? 'Purchases restored.' : 'No JobTrack purchases found for this Apple ID.')) }}>{L('Restore purchases', 'Käufe wiederherstellen', 'Restaurer les achats')}</button>}
       {scopePrefix && <FreeEntry L={L} scopePrefix={scopePrefix} />}
     </div>
   )
