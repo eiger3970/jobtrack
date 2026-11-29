@@ -1877,6 +1877,8 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 /* 2026-11-28 owner: Pro button top right, amber like LocalSync's Upgrades */
 .jt-pro-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: .5rem; border: 1px solid #ffb000; border-radius: 8px; background: none; color: #ffb000; cursor: pointer; }
 .jt-pro-dialog { max-width: 640px; }
+/* 2026-11-29 owner: room above Close = the dialog padding (1.2rem) below and right of it */
+.jt-pro-dialog .jt-notes-buttons { margin-top: 1.2rem; }
 .jt-packs { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid #2a2a3a; }
 .jt-packs h3 { color: #ffb000; font-size: .9rem; margin: 0 0 0.3rem; }
 .jt-packs-hint { font-size: .75rem; color: #9a98b0; margin: 0 0 0.6rem; }
