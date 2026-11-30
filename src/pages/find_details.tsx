@@ -794,7 +794,9 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
       // 2026-11-30 owner: glide to the new data itself (the first row marked NEW: the link, or the email), at the top of the screen
       // 2026-11-30 owner: it still stopped at the Replica form header - the NEW row wasn't drawn yet at 500 ms; wait for it (up to 3 s), its value centred on screen
       const t0 = Date.now()
-      const go = () => { const row = document.querySelector<HTMLElement>('#jr-card .jr-row.jr-new')
+      // 2026-11-30 owner: on the phone it stopped at "Amber = Job-Room requires it" - pasting a link the job already had marks nothing NEW, so the row is found by its field too
+      const keys = Object.keys(patch).filter(k => k !== 'adText' && k !== 'linkFrom')
+      const go = () => { const row = document.querySelector<HTMLElement>('#jr-card .jr-row.jr-new') || keys.map(k => document.querySelector<HTMLElement>(`#jr-card .jr-row[data-k="${k}"]`)).find(Boolean)
         if (row) slowScroll(row, 'center'); else if (Date.now() - t0 < 3000) setTimeout(go, 150); else slowScroll(document.getElementById('jr-card'), 'start') }
       setTimeout(go, 300)
       // 2026-11-19 owner: the form copy went by "too fast for me to study" - no second jump; the Next button only glows, the person scrolls on when ready

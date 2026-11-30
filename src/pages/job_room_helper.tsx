@@ -212,7 +212,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
 
   // a text value: shown with Copy; empty -> an input right here (amber if Job-Room needs it)
   const Val = ({ k, label, field, value, required = false }: { k: string; label: string; field?: keyof Application; value: string; required?: boolean }) => (
-    <div className={'jr-row' + (!value && required ? ' jr-need' : '') + (field && looksWrong(field, value) ? ' jr-odd' : '') + (value && field && newKeys.includes(field) ? ' jr-new' : '')}>
+    <div data-k={field} className={'jr-row' + (!value && required ? ' jr-need' : '') + (field && looksWrong(field, value) ? ' jr-odd' : '') + (value && field && newKeys.includes(field) ? ' jr-new' : '')}>
       <span className="jr-label">{label}{value && field && newKeys.includes(field) && <span className="jr-new-tag">{t('jr.newTag')}</span>}{field && looksWrong(field, value) && <span className="jr-odd-tag">{t('jr.odd')}</span>}</span>
       {value && field && editKey === k
         ? <input className="jr-input" autoFocus defaultValue={value}
