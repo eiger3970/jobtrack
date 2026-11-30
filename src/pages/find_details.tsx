@@ -158,7 +158,7 @@ function StepList({ t, keys, store, versionBtn, first, below }: { t: (k: string)
   </DoneCtx.Provider>
 }
 
-function HandSteps({ id, t, company, onCopied, onStep }: { id: string; t: (k: string) => string; company: string; onCopied: () => void; onStep: (n: number) => void }) {
+function HandSteps({ id, t, company, onCopied, onStep, paste }: { id: string; t: (k: string) => string; company: string; onCopied: () => void; onStep: (n: number) => void; paste?: ReactNode }) {
   const key = 'jt-hand-' + id
   const [done, setDone] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } })
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(done)) } catch { /* private mode */ } }, [done, key])
@@ -180,7 +180,7 @@ function HandSteps({ id, t, company, onCopied, onStep }: { id: string; t: (k: st
     <ol ref={box} className="fd-flow fd-phone-steps fd-guide fd-segbox" onClick={e => { tap(e.target) }} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && tap(e.target)) e.preventDefault() }}>
       {/* 2026-11-20 owner: a dimmed button looks switched off - the copy button stays bright (it can be tapped again), a tick says it was done */}
       <li><CopyBtn text={company} label={t('fd.copyCompany')} t={t} glow={!allDone && next === 1} onCopied={() => { onCopied(); setDone(d => d.includes('h1') ? d : [...d, 'h1']) }} />{/* 2026-11-21 owner: the tick beside the button confused (Copied + tick, then Copy company name + tick) - the button's 2 s 'Copied' is the only sign */}</li>
-      {keys.map(k => <li key={k}><Segs id={k} text={t(k)} />{k === 'fd.hand2' && <><br /><span className="fd-side"><Segs id="ph2b" text={t('fd.ph2b')} /></span></>}</li>)}   {/* 2026-11-18 owner: the Bookmarks line from the old Text guide, under step 2 */}
+      {keys.map(k => <li key={k}><Segs id={k} text={t(k)} />{k === 'fd.hand4' && paste}{k === 'fd.hand2' && <><br /><span className="fd-side"><Segs id="ph2b" text={t('fd.ph2b')} /></span></>}</li>)}   {/* 2026-11-18 owner: the Bookmarks line from the old Text guide, under step 2 */}
     </ol>
   </DoneCtx.Provider>
 }
@@ -860,10 +860,12 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     }
     viaRead().catch(() => '').then(v => v || navigator.clipboard.readText().catch(() => '')).then(use)
   }
-  const pasteBox = (val: string, set: (v: string) => void) => { const phone = mobile || isApp(); return <>
-    {phone && !val.trim() && <button type="button" className={'btn btn-glow fd-btn fd-paste-go' + (handStep === 4 && !pasted ? ' jt-guidance-glow' : '')} onClick={x => pasteGo(set, (x.currentTarget.nextElementSibling as HTMLTextAreaElement | null))}>
-      {pasted ? <><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '.4rem' }}><path d="M20 6 9 17l-5-5" /></svg>{t('fd.pasted')}</> : t('fd.pasteBtn')}</button>}
-    <textarea style={phone && canRead && !showBox && !val.trim() ? { display: 'none' } : undefined} className={'jr-ad' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => slowScroll(el, 'center'), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
+  // 2026-11-30 owner: "4 JobTrack -> tap (actual button here)" - the Paste link button sits inside step 4, like Copy company name in step 1
+  const pasteBtn = (set: (v: string) => void, inline = false) => <button type="button" className={'btn btn-glow fd-btn fd-paste-go' + (inline ? ' fd-inline-btn' : '') + (handStep === 4 && !pasted ? ' jt-guidance-glow' : '')} onClick={() => pasteGo(set, document.querySelector<HTMLTextAreaElement>('textarea.fd-hand-box'))}>
+      {pasted ? <><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '.4rem' }}><path d="M20 6 9 17l-5-5" /></svg>{t('fd.pasted')}</> : t('fd.pasteBtn')}</button>
+  const pasteBox = (val: string, set: (v: string) => void, inStep = false) => { const phone = mobile || isApp(); return <>
+    {phone && !inStep && !val.trim() && pasteBtn(set)}
+    <textarea style={phone && canRead && !showBox && !val.trim() ? { display: 'none' } : undefined} className={'jr-ad fd-hand-box' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => slowScroll(el, 'center'), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
       onPaste={x => { const v = x.clipboardData.getData('text') || (x.clipboardData.getData('text/uri-list').split(/\r?\n/).find(l => l.trim() && !l.startsWith('#')) ?? ''); if (v.trim().length >= 12) { x.preventDefault(); fill(v) } }} />   {/* 2026-11-30: a copied link arrives as text/uri-list */}
     {val.trim() && <button type="button" className="btn-secondary fd-btn fd-fill-ad jt-guidance-glow" onClick={() => fill(val)}>{t('jr.adFill')}</button>}   {/* 2026-11-18 owner: once pasted, Fill from the ad is the next tap, so it pulses */}
     {note && <span className="fd-note">{note}</span>}
@@ -1078,7 +1080,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
                   {/* 2026-11-18 owner: the on-screen steps 1-4 replace the Text guide; Images and Video sit between the heading and step 1 */}
                   <div className="fd-hand">{/* 2026-11-21 owner: 'Search Firefox History by hand:' line removed */}
                     <GuideRow t={t} title={t('fd.linkH')} group="phone" noText />
-                    <HandSteps id={String(a.id)} t={t} company={histName(a.company)} onCopied={() => setCoCopied(true)} onStep={setHandStep} />
+                    <HandSteps id={String(a.id)} t={t} company={histName(a.company)} onCopied={() => setCoCopied(true)} onStep={setHandStep} paste={!ad.trim() ? pasteBtn(setAd, true) : null} />
                   </div></>
                   /* 2026-11-20 owner: desktop showed only a Text button while the phone shows numbered steps - the install steps are on screen as 1. 2. 3. like the phone, Images and Video above them */
                   : <div className="fd-hand"><b>{t('fd.instH')}</b>
@@ -1088,7 +1090,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
               </>}
             {/* 2026-11-21 owner: "what is this box for?" - one line says it: the by-hand route */}
             {!addon && !phoneLike() && !isApp() && <p className="fd-flow fd-paste-own">{t('fd.pasteOwn')}</p>}
-            {pasteBox(ad, setAd)}
+            {pasteBox(ad, setAd, !addon && mobile)}
           </div>}
         </li>}
         {/* 7 taps, counted the way TAPS counts: Search the web yourself, a result, Ctrl+L, Ctrl+C, back here, click the box, Ctrl+V */}
