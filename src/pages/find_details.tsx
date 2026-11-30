@@ -824,6 +824,8 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     let awayAt = 0
     const away = () => { if (!awayAt) awayAt = Date.now() }
     const back = () => { if (document.visibilityState !== 'visible' || !awayAt) return
+      // 2026-11-30 owner: the iOS Paste bubble also blurs the page - a slow tap on Paste counted as 'back from Firefox' and pulled the screen back up to Paste link
+      if (Date.now() - ((window as unknown as { __fdPasteAt?: number }).__fdPasteAt ?? 0) < 20000) { awayAt = 0; return }
       const gone = Date.now() - awayAt; awayAt = 0; if (gone < 1500) return
       const el = Array.from(document.querySelectorAll<HTMLElement>('.fd-paste-go')).find(x => x.offsetParent)
       if (el) setTimeout(() => slowScroll(el, 'center'), 300) }
@@ -850,11 +852,12 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   const [showBox, setShowBox] = useState(false)   // the paste box, only when the clipboard couldn't be read
   const pasteGo = (set: (v: string) => void, box: HTMLTextAreaElement | null) => {
     if (!canRead) { setShowBox(true); setTimeout(() => box?.focus(), 50); return }
+    ;(window as unknown as { __fdPasteAt?: number }).__fdPasteAt = Date.now()
     // 2026-11-30 owner: Firefox's Share > Copy puts a LINK on the clipboard (text/uri-list), not plain text - readText() came back empty;
     // read() asks for every type, plain text first, then the link
     // 2026-11-30 owner: "if it's pasting automatically, no need for the paste box, just a tick" - fill at once, the button shows a tick, then the usual glide to the form;
     // the paste box only appears when the clipboard can't be read or held nothing usable
-    const use = (v: string) => { if (v.trim().length >= 12) { setPasted(true); setTimeout(() => setPasted(false), 2500); fill(v) } else { setShowBox(true); if (v.trim()) set(v); else setTimeout(() => box?.focus(), 50) } }
+    const use = (v: string) => { if (v.trim().length >= 12) { setPasted(true); fill(v) } else { setShowBox(true); if (v.trim()) set(v); else setTimeout(() => box?.focus(), 50) } }
     const viaRead = async (): Promise<string> => {
       if (!navigator.clipboard.read) return ''
       for (const item of await navigator.clipboard.read()) for (const type of ['text/plain', 'text/uri-list']) if (item.types.includes(type)) {
