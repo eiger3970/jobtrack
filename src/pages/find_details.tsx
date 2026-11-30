@@ -73,6 +73,16 @@ function GuideVideo({ t, group }: { t: (k: string) => string; group: string }) {
     <video className="fd-gvideo" controls playsInline muted autoPlay={ci === 0} preload={ci === 0 ? 'auto' : 'none'} onError={() => fail(c.file)}><source src={`${videoDir()}${c.file}.mp4?v=19`} type="video/mp4" onError={() => fail(c.file)} /></video>
   </div>)}</>
 }
+// 2026-11-30 owner: "Add an svg image for Phone and Computer, easier with more images and less verbose" - a device icon in front of the device word in every step
+const DEV_PC = new Set(['Computer', 'Ordinateur']), DEV_PH = new Set(['Phone', 'Handy', 'Téléphone'])
+function DevIc({ seg }: { seg: string }) {
+  const pc = DEV_PC.has(seg), ph = DEV_PH.has(seg)
+  if (!pc && !ph) return null
+  // 2026-11-30 owner: same icons and colours as File Transfer - phone = smartphone green, computer = computer blue
+  return <svg className={'fd-dev-ic ' + (pc ? 'fd-dev-pc' : 'fd-dev-ph')} viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+    <path d={pc ? 'M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z' : 'M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z'} />
+  </svg>
+}
 // 2026-11-06 owner: tapping one part of a step (the text between the arrows) dims it, so the user sees where they are up to
 const DoneCtx = createContext<{ done: string[] }>({ done: [] })
 function Segs({ id, text, map, versionBtn }: { id: string; text: string; map?: Record<string, ReactNode>; versionBtn?: (v: string) => ReactNode }) {
@@ -88,7 +98,7 @@ function Segs({ id, text, map, versionBtn }: { id: string; text: string; map?: R
     const linkDone = isLink && dimmed(i)
     const sep = i > 0 ? <span className={dimmed(i - 1) ? 'fd-done' : undefined}>{' -> '}</span> : null
     if (isLink) return <span key={i}>{sep}<span className={linkDone ? 'fd-done' : undefined}>{versionBtn!(seg)}</span></span>
-    return <span key={i}>{sep}<span className={'fd-seg' + (done.includes(sid) ? ' fd-done' : '')} data-sid={sid} role="button" tabIndex={0} aria-pressed={done.includes(sid)}>{map ? flow(seg, map) : seg}</span></span>
+    return <span key={i}>{sep}<span className={'fd-seg' + (done.includes(sid) ? ' fd-done' : '')} data-sid={sid} role="button" tabIndex={0} aria-pressed={done.includes(sid)}><DevIc seg={seg} />{map ? flow(seg, map) : seg}</span></span>
   })}</>
 }
 
@@ -237,7 +247,7 @@ function SyncSteps({ t }: { t: (k: string) => string }) {
   return <>
     <GuideRow t={t} title={t('fd.syncH')} group="sync" noText />
     <StepList t={t} keys={GUIDE_STEPS.sync} store="jt-sync-done" versionBtn={k => { const w = which(k); return w ? (x => <button type="button" className="jr-bm-again" onClick={() => setVer(v => v === w ? null : w)}>{x}</button>) : undefined }} />
-    {ver && <p className="fd-side" style={{ display: 'block' }}>{t(ver === 'pc' ? 'fd.verPc' : 'fd.verPh')}</p>}
+    {ver && <p className="fd-side" style={{ display: 'block' }}>{t('fd.verCheck')} {t(ver === 'pc' ? 'fd.verPc' : 'fd.verPh')}</p>}
   </>
 }
 
@@ -1000,8 +1010,10 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
             {/* 2026-11-20 owner: after 'hide this' there was no way back - one small link brings the steps back */}
             {syncOn && <button type="button" className="fd-sync-back" onClick={() => { try { localStorage.removeItem('jt-sync-on') } catch { /* private mode */ } setSyncOn(false) }}>{t('fd.syncBack')}</button>}
             {!syncOn && <details className="fd-fold"><summary>{t('fd.syncH')}</summary>
-              <SyncSteps t={t} />
-              <button type="button" className="btn-secondary fd-btn" onClick={() => { try { localStorage.setItem('jt-sync-on', '1') } catch { /* private mode */ } setSyncOn(true) }}>{t('fd.syncIsOn')}</button>{/* 2026-11-20 owner: the ✓ on the button looked like the page had checked Firefox - it can't, the person says so */}
+              {/* 2026-11-30 owner: "Unclear what to do" - the way out for people whose sync is already on comes first, then the steps for everyone else */}
+              <p className="fd-sync-already">{t('fd.syncAlready')}</p>
+              <button type="button" className="btn-secondary fd-btn" onClick={() => { try { localStorage.setItem('jt-sync-on', '1') } catch { /* private mode */ } setSyncOn(true) }}>{t('fd.syncIsOn')}</button>
+              <SyncSteps t={t} />{/* 2026-11-20 owner: the ✓ on the button looked like the page had checked Firefox - it can't, the person says so */}
             </details>}
             {addon
               ? <>

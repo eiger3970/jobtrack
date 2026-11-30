@@ -1900,4 +1900,7 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jts-lost-say svg { flex-shrink: 0; }
 .jts-lost .btn-glow { display: inline-flex; align-items: center; gap: 0.5rem; }
 .jts-again-txt { font-weight: 700; }
+
 .jts-chip-word { margin-left: 0.3rem; font-size: 0.8rem; color: #c8c6d8; font-weight: 400; }
+.fd-dev-ic { vertical-align: -3px; margin-right: .3rem; } .fd-dev-ph { color: #00ff41; } .fd-dev-pc { color: #4488ff; }   /* 2026-11-30 owner: device icon in front of Phone / Computer in every step */
+.fd-sync-already { margin: .4rem 0 0; font-weight: 600; }   /* 2026-11-30 owner: 'Already on?' above the hide button */
