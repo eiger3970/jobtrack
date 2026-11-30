@@ -2282,7 +2282,7 @@
     "fd.handH": {"en": "Search Firefox History by hand:", "de": "Firefox-Verlauf von Hand durchsuchen:", "fr": "Chercher à la main dans l'historique de Firefox :"},
     "fd.hand2": {"en": "Firefox -> ⋯ (3 dots) -> History -> search icon -> paste into Firefox's search box -> tap X or the keyboard's blue arrow (the keyboard closes) -> long titles: turn the phone sideways", "de": "Firefox -> ⋯ (3 Punkte) -> Verlauf -> Suchsymbol -> in das Firefox-Suchfeld einfügen -> X oder blauen Pfeil der Tastatur antippen (Tastatur schliesst) -> lange Titel: Handy quer drehen", "fr": "Firefox -> ⋯ (3 points) -> Historique -> icône de recherche -> collez dans le champ de recherche de Firefox -> touchez X ou la flèche bleue du clavier (le clavier se ferme) -> titres longs : tournez le téléphone"},
     "fd.hand3": {"en": "Press and hold the job ad -> Share -> Copy", "de": "Stelleninserat gedrückt halten -> Teilen -> Kopieren", "fr": "Appuyez longuement sur l'annonce -> Partager -> Copier"},
-    "fd.hand4": {"en": "JobTrack -> tap Paste link -> tap Paste", "de": "JobTrack -> Link einfügen antippen -> Einfügen antippen", "fr": "JobTrack -> touchez Coller le lien -> touchez Coller"},
+    "fd.hand4": {"en": "JobTrack -> tap Paste link button here", "de": "JobTrack -> hier den Button Link einfügen antippen", "fr": "JobTrack -> touchez ici le bouton Coller le lien"},
     "fd.copyCompany": {
       "en": "Copy company name",
       "de": "Firmennamen kopieren",
