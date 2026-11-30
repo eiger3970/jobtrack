@@ -1,3 +1,4 @@
+import { slowScroll } from '../lib/slow_scroll'
 import { useState, useEffect, useRef, createContext, useContext, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { swissDate, jobRoomMissing, jobRoomEntry, isJobLink, type Application, type JobRoomEntry } from '../lib/orp'
@@ -586,7 +587,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   useEffect(() => { if (histPerm) { setOpenOpt('link'); setUserOpt(true) } }, [histPerm])
   // 2026-11-19: the "N found by Batch search" button under the squares opens Batch search here, where Fill all sits on top
   useEffect(() => {
-    const on = () => { setOpenOpt('batch'); setUserOpt(true); setTimeout(() => document.querySelector('.fd-opt.on')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }
+    const on = () => { setOpenOpt('batch'); setUserOpt(true); setTimeout(() => slowScroll(document.querySelector('.fd-opt.on'), 'start'), 80) }
     window.addEventListener('jr-open-batch', on)
     return () => window.removeEventListener('jr-open-batch', on)
   }, [])
@@ -596,7 +597,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     if (!batch?.done || !batch.count || autoSearch || userOpt || batchAutoOpened) return
     batchAutoOpened = true
     setOpenOpt('batch'); setUserOpt(true)
-    setTimeout(() => document.querySelector('.fd-opt.on')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300)
+    setTimeout(() => slowScroll(document.querySelector('.fd-opt.on'), 'start'), 300)
   }, [batch?.done, batch?.count, autoSearch]) // eslint-disable-line react-hooks/exhaustive-deps   // 2026-11-07 owner: History search opens at the permission note
   // 2026-11-07 owner: closing the Allow tab opened another one. Now the add-on says 'granted' once the permission is really given, and only then the search reruns.
   useEffect(() => {
@@ -644,7 +645,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   const mailOpen = method === 'mail' || openOpt === 'mail'
   useEffect(() => {
     if (!mailOpen || !phoneLike()) return
-    const id = setTimeout(() => mailNextRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 1400)
+    const id = setTimeout(() => slowScroll(mailNextRef.current, 'nearest'), 1400)
     return () => clearTimeout(id)
   }, [mailOpen])
   const autoStarted = useRef(false)
@@ -661,7 +662,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     autoScrolled.current = openOpt
     // 2026-11-19 owner: square 29 - the add-on found the job link, then the jump to Email search hid "Use this job link". An answer stays in view.
     if (hist.results.length || hist.email || siteFind) return
-    const go = () => document.querySelector('.fd-opt.on')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const go = () => slowScroll(document.querySelector('.fd-opt.on'), 'start')
     setTimeout(go, 120); setTimeout(go, 900)
   }, [openOpt, addonShowing, hist.state]) // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (id: string) => {
@@ -790,7 +791,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     if (Object.keys(patch).length) onUpdate(a.id, patch as Patch)
     // 2026-11-05 owner: after a fill, show the form (check no pills are left), then point at the next job needing details
     if (filled.length) {
-      setTimeout(() => document.getElementById('jr-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 500)
+      setTimeout(() => slowScroll(document.getElementById('jr-card'), 'start'), 500)
       // 2026-11-19 owner: the form copy went by "too fast for me to study" - no second jump; the Next button only glows, the person scrolls on when ready
       ;(window as unknown as { __jrHold?: number }).__jrHold = Date.now()
       setTimeout(() => { document.getElementById('jr-nextgap')?.classList.add('jt-guidance-glow') }, 1500)
@@ -811,14 +812,14 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   const [handStep, setHandStep] = useState(0)   // phone hand search: the step the user is on (4 = paste the job ad)
   // 2026-11-30 owner: back from Firefox History, step 4's Paste link button was below the screen - it scrolls into view on return
   useEffect(() => {
-    if (handStep < 2) return   // after Copy company name: the person went to Firefox and comes back to paste
+    if (handStep < 2 && openOpt !== 'link') return   // History search open (or Copy company name tapped): the person went to Firefox and comes back to paste. 2026-11-30 owner: copied the link without tapping Copy company name - no scroll came
     const back = () => { if (document.visibilityState !== 'visible') return
       const el = Array.from(document.querySelectorAll<HTMLElement>('.fd-paste-go')).find(x => x.offsetParent)
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
+      if (el) setTimeout(() => slowScroll(el, 'center'), 300) }
     // only on coming back from another app: window 'focus' also fired when the iOS Paste bubble closed and fought the jump to the filled form
     document.addEventListener('visibilitychange', back)
     return () => document.removeEventListener('visibilitychange', back)
-  }, [handStep >= 2])
+  }, [handStep >= 2, openOpt === 'link'])
   const installBtn = canAddon ? <>
                   {/* 2026-11-19 owner: after installing, the button stayed - Firefox gives the add-on's page script only to pages
                       loaded AFTER the install, so this open page can't hear it. After the click: one button that reloads. */}
@@ -851,7 +852,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   }
   const pasteBox = (val: string, set: (v: string) => void) => <>
     {(mobile || isApp()) && !val.trim() && <button type="button" className={'btn btn-glow fd-btn fd-paste-go' + (handStep === 4 ? ' jt-guidance-glow' : '')} onClick={x => pasteGo(set, (x.currentTarget.nextElementSibling as HTMLTextAreaElement | null))}>{t('fd.pasteBtn')}</button>}
-    <textarea className={'jr-ad' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
+    <textarea className={'jr-ad' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => slowScroll(el, 'center'), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
       onPaste={x => { const v = x.clipboardData.getData('text') || (x.clipboardData.getData('text/uri-list').split(/\r?\n/).find(l => l.trim() && !l.startsWith('#')) ?? ''); if (v.trim().length >= 12) { x.preventDefault(); fill(v) } }} />   {/* 2026-11-30: a copied link arrives as text/uri-list */}
     {val.trim() && <button type="button" className="btn-secondary fd-btn fd-fill-ad jt-guidance-glow" onClick={() => fill(val)}>{t('jr.adFill')}</button>}   {/* 2026-11-18 owner: once pasted, Fill from the ad is the next tap, so it pulses */}
     {note && <span className="fd-note">{note}</span>}

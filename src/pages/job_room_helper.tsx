@@ -1,3 +1,4 @@
+import { slowScroll } from '../lib/slow_scroll'
 import FillRate from './fill_rate'
 import FindDetails, { MissingDetailsKey, MailAppBtns, phoneLike, mailName } from './find_details'
 import { prefetchQuick, quickResult, onQuickDone, quickHit, quickPatch, quickProgress } from '../lib/ai_find'
@@ -166,7 +167,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
       let tick: ReturnType<typeof setInterval> | undefined
       const stop = () => { clearInterval(tick); for (const ev of ['wheel', 'touchstart', 'mousedown', 'keydown']) body?.removeEventListener(ev, stop) }
       setTimeout(() => {
-        document.getElementById('jr-step3')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        slowScroll(document.getElementById('jr-step3'), 'start')
         if (!body) return
         for (const ev of ['wheel', 'touchstart', 'mousedown', 'keydown']) body.addEventListener(ev, stop, { once: true })
         let n = 0
@@ -184,7 +185,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
   const wasReady = useRef({ id: a.id, ready: readyForForm })   // same card only: picking another job must not jump to the choice
   useEffect(() => {
     const justFilled = Date.now() - ((window as unknown as { __jrHold?: number }).__jrHold ?? 0) < 15000   // 2026-11-19 owner: after Fill the form copy stays in view to study
-    if (!justFilled && wasReady.current.id === a.id && !wasReady.current.ready && readyForForm && !cleanupOnly && (mobile ? tappedIn32.current : !fillReady)) setTimeout(() => (mobile ? document.getElementById('jr-step3') : document.querySelector('.orp-entry-choice'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)   // phone: no choice, the next step is 3.3 itself
+    if (!justFilled && wasReady.current.id === a.id && !wasReady.current.ready && readyForForm && !cleanupOnly && (mobile ? tappedIn32.current : !fillReady)) setTimeout(() => slowScroll((mobile ? document.getElementById('jr-step3') : document.querySelector('.orp-entry-choice')), 'start'), 150)   // phone: no choice, the next step is 3.3 itself
     wasReady.current = { id: a.id, ready: readyForForm }
   }, [readyForForm, a.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const hasGap = (r: Application) => !r.jobroomDone && jobRoomMissing(jobRoomEntry(r)).length > 0   // red squares only, so the count matches what the user sees
@@ -260,8 +261,8 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
     KEEP = { id: rows[n].id, picked: true }
     tappedIn32.current = false; setI(n); setPicked(true); setVisited(false); setFolded(completeAt(n)); setS32Seen(false)
     // no gaps: the next action is the Auto/Manual choice or 3.3, so go there; otherwise 3.2
-    if (completeAt(n) && !rows[n].jobroomDone) setTimeout(() => (document.querySelector('.orp-entry-choice') || document.getElementById('jr-step3') || document.getElementById('jr-step2'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200)
-    else requestAnimationFrame(() => document.getElementById('jr-step2')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    if (completeAt(n) && !rows[n].jobroomDone) setTimeout(() => slowScroll((document.querySelector('.orp-entry-choice') || document.getElementById('jr-step3') || document.getElementById('jr-step2')), 'start'), 200)
+    else requestAnimationFrame(() => slowScroll(document.getElementById('jr-step2'), 'start'))
   }
   // 2026-11-03 owner: coming back from Job-Room must not change the view - no fold, no scroll
 
@@ -319,7 +320,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
           : <p className="jr-nogaps">{ICON_CHECK}{t('jr.nogaps')}</p>}
       </div>
       <div hidden={allEntered}>
-        <details className="fd-fold" open={!folded} onToggle={x => { const isOpen = (x.target as HTMLDetailsElement).open; if (isOpen && folded) setTimeout(() => document.getElementById('jr-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); setFolded(!isOpen) }}><summary className="fd-fold-ico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" /></svg><span>{t('jr.replica')}</span></summary></details>
+        <details className="fd-fold" open={!folded} onToggle={x => { const isOpen = (x.target as HTMLDetailsElement).open; if (isOpen && folded) setTimeout(() => slowScroll(document.getElementById('jr-card'), 'start'), 60); setFolded(!isOpen) }}><summary className="fd-fold-ico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" /></svg><span>{t('jr.replica')}</span></summary></details>
         {!folded && <div className="jr-card" id="jr-card" key={a.id}>
 
           <MissingDetailsKey e={storedEntry} t={t} />

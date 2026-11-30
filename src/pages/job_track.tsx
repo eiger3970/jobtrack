@@ -1,3 +1,4 @@
+import { slowScroll } from '../lib/slow_scroll'
 import { Fragment, useState, useEffect, useRef, type ReactNode } from 'react'
 import { parseEmailFile, OutlookMsgError } from '../lib/eml_parse'
 import { countAdClick, useAdView } from '../lib/ad_count'
@@ -474,7 +475,7 @@ export default function JobTrack() {
       window.setTimeout(() => {
         const el = document.getElementById('jobtrack-application-' + id)
         if (!el) return
-        if (el.getBoundingClientRect().top + window.scrollY > window.innerHeight * 0.85) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        if (el.getBoundingClientRect().top + window.scrollY > window.innerHeight * 0.85) slowScroll(el, 'center')
         el.classList.add('jt-just-saved'); window.setTimeout(() => el.classList.remove('jt-just-saved'), 5000)
       }, 450)
     }
