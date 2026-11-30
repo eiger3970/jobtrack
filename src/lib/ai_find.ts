@@ -176,14 +176,21 @@ let prefetchRunning = false
 // 2026-11-20 owner: "a progress circle when working" - how far the background Batch search is, for the line above the squares
 let prefetchTotal = 0, prefetchDone = 0
 export function quickProgress(): { running: boolean; done: number; total: number } { return { running: prefetchRunning, done: prefetchDone, total: prefetchTotal } }
+// 2026-11-30 owner: Batch search said "Searching..." forever - squares that turned red after the panel opened were never queued.
+// One queue for the visit: a later call adds the new red squares to it, the running workers pick them up.
+const prefetchQueue: { company: string; role: string; place: string }[] = []
 export async function prefetchQuick(list: { company: string; role: string; place: string }[], app: boolean) {
+  const key = (x: { company: string; role: string }) => (x.company + '|' + x.role).toLowerCase()
+  const add = list.filter(x => x.company && !quickCache.has(key(x)) && !prefetchQueue.some(q => key(q) === key(x)))
+  if (!add.length) { quickListeners.forEach(f => f()); return }
+  prefetchQueue.push(...add)
+  if (!prefetchRunning) { prefetchTotal = 0; prefetchDone = 0 }
+  prefetchTotal += add.length
+  quickListeners.forEach(f => f())
   if (prefetchRunning) return
   prefetchRunning = true
   try {
-    const queue = list.filter(x => x.company && !quickCache.has((x.company + '|' + x.role).toLowerCase()))
-    prefetchTotal = queue.length; prefetchDone = 0
-    quickListeners.forEach(f => f())
-    const worker = async () => { for (let x = queue.shift(); x; x = queue.shift()) { await quickFindCached(x.company, x.role, x.place, app); prefetchDone++; quickListeners.forEach(f => f()) } }
+    const worker = async () => { for (let x = prefetchQueue.shift(); x; x = prefetchQueue.shift()) { await quickFindCached(x.company, x.role, x.place, app); prefetchDone++; quickListeners.forEach(f => f()) } }
     await Promise.all([worker(), worker()])
   } finally { prefetchRunning = false; quickListeners.forEach(f => f()) }
 }

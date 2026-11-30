@@ -106,6 +106,8 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
   const syncedToday = new Date(lastSyncAt()).toDateString() === new Date().toDateString()
   // 2026-11-17 owner: the option popping in a second later distracted from 3.1 - it is there from the start, "searching" until every red square has its answer
   const redCount = rows.filter(r => !r.jobroomDone && jobRoomMissing(jobRoomEntry(r)).length > 0).length
+  // a red job without a company name is never searched - it must not keep Batch search 'searching' (2026-11-30 owner: it never finished)
+  const redNamed = rows.filter(r => !r.jobroomDone && r.company && jobRoomMissing(jobRoomEntry(r)).length > 0).length
   // a pasted email goes into Email, a pasted address starting with http into the job link; anything else is left alone
   const pasteFound = (r: Application, v: string) => {
     const mail = v.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/)
@@ -138,10 +140,12 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
         </div>)}
       </div>
   // 2026-11-17 owner: search every red square in the background (Job-Room + company website, free) when the panel opens
+  // 2026-11-30 owner: also when a square turns red later (Batch search never finished) - already searched ones are skipped
+  const redKey = rows.filter(r => !r.jobroomDone && jobRoomMissing(jobRoomEntry(r)).length > 0).map(r => r.id).join(',')
   useEffect(() => {
     const red = rows.filter(r => !r.jobroomDone && jobRoomMissing(jobRoomEntry(r)).length > 0)
     void prefetchQuick(red.map(r => ({ company: r.company, role: r.role, place: [r.postal, r.city].filter(Boolean).join(' ') })), isApp())
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [redKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const previewFields = aiPreview?.id === a.id ? Object.fromEntries(Object.entries(aiPreview.patch).filter(([key]) => !(a as unknown as Record<string, unknown>)[key])) : {}
   const e = jobRoomEntry({ ...a, ...previewFields })
   const newKeys: string[] = newlyFilled(a.id, storedEntry)
@@ -311,7 +315,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
           <button type="button" className="btn fd-btn jr-rightjob" onClick={() => save('linkOk', jrAdId(a.link))}>{t('jr.rightJob')}</button></span></div>}
         {/* 2026-10-14 owner: "there shouldn't be any empty fields" - fill gaps from the ad, or look them up in one tap */}
         {hasMissingDetails
-          ? <FindDetails batch={redCount ? { count: finds.filter(f => f.hit).length, done: finds.length >= redCount, node: fillAllBox } : undefined} mobile={mobile} autoSearch={picked && !a.jobroomDone && !allEntered} key={`${a.id}-${idx}`} a={a} e={storedEntry} live={e} onPreview={showAiPreview} allApps={allApps} onUpdate={onUpdate} t={t} requiredMissing={missing.length > 0} />
+          ? <FindDetails batch={redCount ? { count: finds.filter(f => f.hit).length, done: finds.length >= redNamed || (prog.total > 0 && !prog.running), node: fillAllBox } : undefined} mobile={mobile} autoSearch={picked && !a.jobroomDone && !allEntered} key={`${a.id}-${idx}`} a={a} e={storedEntry} live={e} onPreview={showAiPreview} allApps={allApps} onUpdate={onUpdate} t={t} requiredMissing={missing.length > 0} />
           : <p className="jr-nogaps">{ICON_CHECK}{t('jr.nogaps')}</p>}
       </div>
       <div hidden={allEntered}>

@@ -83,6 +83,10 @@ function DevIc({ seg }: { seg: string }) {
     <path d={pc ? 'M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z' : 'M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z'} />
   </svg>
 }
+// 2026-11-30 owner: "the ellipse needs to flow 1 dot, 2 dots, 3 dots and repeat, whilst working"
+function Working({ text }: { text: string }) {
+  return <>{text.replace(/(\.\.\.|…)\s*$/, '')}<span className="fd-ell" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></>
+}
 // 2026-11-06 owner: tapping one part of a step (the text between the arrows) dims it, so the user sees where they are up to
 const DoneCtx = createContext<{ done: string[] }>({ done: [] })
 function Segs({ id, text, map, versionBtn }: { id: string; text: string; map?: Record<string, ReactNode>; versionBtn?: (v: string) => ReactNode }) {
@@ -994,9 +998,9 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
         {batch && <li hidden={!!method}>
           <div className={'fd-opt fd-opt-batch' + (isOpen('batch') ? ' on' : batch.done && batch.count ? ' fd-batch-ready jt-guidance-glow' : '')} role="button" tabIndex={0} aria-expanded={isOpen('batch')} onClick={() => toggle('batch')} onKeyDown={x => { if (x.key === 'Enter' || x.key === ' ') { x.preventDefault(); toggle('batch') } }}>
             <span className="fd-chev" aria-hidden="true">{isOpen('batch') ? '▾' : '▸'}</span>
-            <b><TapCount n={1} label={t('fd.tapsAria')} /><span className="fd-opt-txt">{t('fd.batchH')}<small>{!batch.done ? t('fd.batchBusy') : batch.count ? t('fd.batchHint').replace('{n}', String(batch.count)) : quickLimitHit ? t('fd.batchLimit') : t('fd.batchNone')}</small></span></b>
+            <b><TapCount n={1} label={t('fd.tapsAria')} /><span className="fd-opt-txt">{t('fd.batchH')}<small>{!batch.done ? <Working text={t('fd.batchBusy')} /> : batch.count ? t('fd.batchHint').replace('{n}', String(batch.count)) : quickLimitHit ? t('fd.batchLimit') : t('fd.batchNone')}</small></span></b>
           </div>
-          {isOpen('batch') && <div className="fd-body">{batch.done ? batch.node : <span className="fd-t">{t('fd.batchBusy')}</span>}</div>}
+          {isOpen('batch') && <div className="fd-body">{batch.done ? batch.node : <span className="fd-t"><Working text={t('fd.batchBusy')} /></span>}</div>}
         </li>}
         <li hidden={!!method && method !== 'mail'}>
           <div hidden={!!method} className={'fd-opt' + (isOpen('mail') ? ' on' : mailGlow ? ' jt-guidance-glow' : '')} role="button" tabIndex={0} aria-expanded={isOpen('mail')} onClick={() => toggle('mail')} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle('mail') } }}>
