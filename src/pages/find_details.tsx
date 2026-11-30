@@ -811,8 +811,9 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     const back = () => { if (document.visibilityState !== 'visible') return
       const el = Array.from(document.querySelectorAll<HTMLElement>('.fd-paste-go')).find(x => x.offsetParent)
       if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
-    document.addEventListener('visibilitychange', back); window.addEventListener('focus', back)
-    return () => { document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back) }
+    // only on coming back from another app: window 'focus' also fired when the iOS Paste bubble closed and fought the jump to the filled form
+    document.addEventListener('visibilitychange', back)
+    return () => document.removeEventListener('visibilitychange', back)
   }, [handStep >= 2])
   const installBtn = canAddon ? <>
                   {/* 2026-11-19 owner: after installing, the button stayed - Firefox gives the add-on's page script only to pages
