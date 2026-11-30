@@ -792,7 +792,11 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     // 2026-11-05 owner: after a fill, show the form (check no pills are left), then point at the next job needing details
     if (filled.length) {
       // 2026-11-30 owner: glide to the new data itself (the first row marked NEW: the link, or the email), at the top of the screen
-      setTimeout(() => slowScroll(document.querySelector('#jr-card .jr-row.jr-new') || document.getElementById('jr-card'), 'start'), 500)
+      // 2026-11-30 owner: it still stopped at the Replica form header - the NEW row wasn't drawn yet at 500 ms; wait for it (up to 3 s), its value centred on screen
+      const t0 = Date.now()
+      const go = () => { const row = document.querySelector<HTMLElement>('#jr-card .jr-row.jr-new')
+        if (row) slowScroll(row, 'center'); else if (Date.now() - t0 < 3000) setTimeout(go, 150); else slowScroll(document.getElementById('jr-card'), 'start') }
+      setTimeout(go, 300)
       // 2026-11-19 owner: the form copy went by "too fast for me to study" - no second jump; the Next button only glows, the person scrolls on when ready
       ;(window as unknown as { __jrHold?: number }).__jrHold = Date.now()
       setTimeout(() => { document.getElementById('jr-nextgap')?.classList.add('jt-guidance-glow') }, 1500)
