@@ -1010,8 +1010,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
             {/* 2026-11-20 owner: after 'hide this' there was no way back - one small link brings the steps back */}
             {syncOn && <button type="button" className="fd-sync-back" onClick={() => { try { localStorage.removeItem('jt-sync-on') } catch { /* private mode */ } setSyncOn(false) }}>{t('fd.syncBack')}</button>}
             {!syncOn && <details className="fd-fold"><summary>{t('fd.syncH')}</summary>
-              {/* 2026-11-30 owner: "Unclear what to do" - the way out for people whose sync is already on comes first, then the steps for everyone else */}
-              <p className="fd-sync-already">{t('fd.syncAlready')}</p>
+              {/* 2026-11-30 owner: "Unclear what to do" - one button "Already on? Hide these steps", the way out for people whose sync is already on comes first, then the steps for everyone else */}
               <button type="button" className="btn-secondary fd-btn" onClick={() => { try { localStorage.setItem('jt-sync-on', '1') } catch { /* private mode */ } setSyncOn(true) }}>{t('fd.syncIsOn')}</button>
               <SyncSteps t={t} />{/* 2026-11-20 owner: the ✓ on the button looked like the page had checked Firefox - it can't, the person says so */}
             </details>}
