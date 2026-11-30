@@ -799,7 +799,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
       const go = () => { const row = document.querySelector<HTMLElement>('#jr-card .jr-row.jr-new') || keys.map(k => document.querySelector<HTMLElement>(`#jr-card .jr-row[data-k="${k}"]`)).find(Boolean)
         if (row) slowScroll(row, 'start');   // 2026-11-30 owner: 'a bit higher' - the pasted row at the top, no half row above it
         else if (Date.now() - t0 < 3000) setTimeout(go, 150); else slowScroll(document.getElementById('jr-card'), 'start') }
-      setTimeout(go, 300)
+      setTimeout(go, 600)   // the page settles (parts above close) before the glide starts
       // 2026-11-19 owner: the form copy went by "too fast for me to study" - no second jump; the Next button only glows, the person scrolls on when ready
       ;(window as unknown as { __jrHold?: number }).__jrHold = Date.now()
       setTimeout(() => { document.getElementById('jr-nextgap')?.classList.add('jt-guidance-glow') }, 1500)
