@@ -1900,3 +1900,4 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jts-lost-say svg { flex-shrink: 0; }
 .jts-lost .btn-glow { display: inline-flex; align-items: center; gap: 0.5rem; }
 .jts-again-txt { font-weight: 700; }
+.jts-chip-word { margin-left: 0.3rem; font-size: 0.8rem; color: #c8c6d8; font-weight: 400; }
