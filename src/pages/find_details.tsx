@@ -1,4 +1,4 @@
-import { slowScroll, holdStill } from '../lib/slow_scroll'
+import { slowScroll, holdStill, lockScroll, glideWhenSettled } from '../lib/slow_scroll'
 import { useState, useEffect, useRef, createContext, useContext, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { swissDate, jobRoomMissing, jobRoomEntry, isJobLink, type Application, type JobRoomEntry } from '../lib/orp'
@@ -662,23 +662,18 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     autoScrolled.current = openOpt
     // 2026-11-19 owner: square 29 - the add-on found the job link, then the jump to Email search hid "Use this job link". An answer stays in view.
     if (hist.results.length || hist.email || siteFind) return
-    const go = () => slowScroll(document.querySelector('.fd-opt.on'), 'start')
-    setTimeout(go, 120); setTimeout(go, 900)
+    glideWhenSettled(() => document.querySelector('.fd-opt.on'), 'start')
   }, [openOpt, addonShowing, hist.state]) // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (id: string) => {
     setUserOpt(true)
     if (id === 'ai' && (autoSearch || trialUsed || ai !== 'idle')) return
     // 2026-11-05 owner: tapping a search type scrolls smoothly so it sits at the top of the screen
     // 2026-11-08 owner: the view must follow the tapped search - scroll again once the layout has settled (fail note, fade, folded options move things)
-    if (openOpt !== id) for (const ms of [60, 700, 1500]) setTimeout(() => document.querySelector('.fd-opt.on')?.scrollIntoView({ behavior: ms === 60 ? 'smooth' : 'auto', block: 'start' }), ms)
+    if (openOpt !== id) { autoScrolled.current = id; glideWhenSettled(() => document.querySelector('.fd-opt.on'), 'start') }   // 2026-11-30 owner: one slow glide once it has opened (was 3 jumps)
     // 2026-11-20 owner (phone): closing the auto Batch search folded up onto the Job-Room form replica - the next thing needed is
     // the other searches, so the view goes to 'Other ways to find it' instead
     // 2026-11-20 owner: fold not there (job needs no email, all searches listed) -> the closed Batch search header goes to the top, the other searches right under it
-    if (openOpt === id && id === 'batch') for (const ms of [80, 600]) setTimeout(() => {
-      const fold = document.querySelector('.fd-others'), head = document.querySelector('.fd-opt-batch')
-      if (fold) fold.scrollIntoView({ behavior: ms === 80 ? 'smooth' : 'auto', block: 'start' })   // 2026-11-20 owner: centred left the squares filling the top half - the fold goes to the top
-      else head?.scrollIntoView({ behavior: ms === 80 ? 'smooth' : 'auto', block: 'start' })
-    }, ms)
+    if (openOpt === id && id === 'batch') glideWhenSettled(() => document.querySelector('.fd-others') || document.querySelector('.fd-opt-batch'), 'start')   // 2026-11-20 owner: the fold goes to the top
     setOpenOpt(o => (o === id ? '' : id))
   }
 
@@ -788,7 +783,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     if (patch.link) patch.linkFrom = 'user'   // pasted by the person: counts as the application link
     if (!a.adText) patch.adText = text.slice(0, 20000)
     const filled = Object.keys(patch).filter(k => k !== 'adText' && k !== 'linkFrom').map(k => FIELDS.find(f => f.k === k)?.label ?? k)
-    if (Object.keys(patch).length) { holdStill(document.getElementById('jr-card'), 4500); onUpdate(a.id, patch as Patch) }
+    if (Object.keys(patch).length) { lockScroll(5000); holdStill(document.getElementById('jr-card'), 4500); onUpdate(a.id, patch as Patch) }   // 2026-11-30 owner: nothing else may scroll until the glide to the pasted text
     // 2026-11-05 owner: after a fill, show the form (check no pills are left), then point at the next job needing details
     if (filled.length) {
       // 2026-11-30 owner: glide to the new data itself (the first row marked NEW: the link, or the email), at the top of the screen
@@ -801,9 +796,9 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
       let lastTop = NaN
       const go = () => { const row = find()
         const top = row ? Math.round(row.getBoundingClientRect().top) : NaN
-        if (row && top === lastTop) { slowScroll(row, 'start'); return }
+        if (row && top === lastTop) { slowScroll(row, 'start', true); return }
         lastTop = top
-        if (Date.now() - t0 < 4000) setTimeout(go, 200); else slowScroll(row || document.getElementById('jr-card'), 'start') }
+        if (Date.now() - t0 < 4000) setTimeout(go, 200); else slowScroll(row || document.getElementById('jr-card'), 'start', true) }
       setTimeout(go, 300)
       // 2026-11-19 owner: the form copy went by "too fast for me to study" - no second jump; the Next button only glows, the person scrolls on when ready
       ;(window as unknown as { __jrHold?: number }).__jrHold = Date.now()

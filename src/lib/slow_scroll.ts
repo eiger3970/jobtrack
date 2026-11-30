@@ -11,8 +11,12 @@ const scroller = (el: Element): Element => {
 // 2026-11-30 owner: "a scroll that stutters, then scrolls quickly" - the page changes height during the glide (parts above close after a fill),
 // callers wait for the page to settle first; a new glide stops the one before
 let run = 0
-export function slowScroll(el: Element | null | undefined, block: 'start' | 'center' | 'nearest' = 'start') {
+// 2026-11-30 owner: after Paste link, other glides (the open search's header) cut in - while locked, only a forced glide runs
+let lockedUntil = 0
+export function lockScroll(ms: number) { lockedUntil = Date.now() + ms }
+export function slowScroll(el: Element | null | undefined, block: 'start' | 'center' | 'nearest' = 'start', force = false) {
   if (!el) return
+  if (!force && Date.now() < lockedUntil) return
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { el.scrollIntoView({ block }); return }
   const box = scroller(el)
   const page = box === document.scrollingElement || box === document.documentElement
@@ -57,4 +61,20 @@ export function holdStill(el: Element | null | undefined, ms = 1500) {
   }
   const runAtHold = run
   requestAnimationFrame(step)
+}
+
+// 2026-11-30 owner: "scrolls to just before History and bookmarks, then slows, then lands" - several scrolls fired while the opened part was
+// still growing. One glide instead, started once the element has stopped moving (same place twice in a row), at most maxMs later.
+let settleRun = 0
+export function glideWhenSettled(get: () => Element | null | undefined, block: 'start' | 'center' | 'nearest' = 'start', force = false, maxMs = 3000) {
+  const me = ++settleRun, t0 = Date.now()
+  let last = NaN
+  const tick = () => {
+    if (me !== settleRun) return
+    const el = get(), top = el ? Math.round(el.getBoundingClientRect().top) : NaN
+    if (el && (top === last || Date.now() - t0 > maxMs)) { slowScroll(el, block, force); return }
+    last = top
+    if (Date.now() - t0 <= maxMs + 200) setTimeout(tick, 150)
+  }
+  setTimeout(tick, 150)
 }
