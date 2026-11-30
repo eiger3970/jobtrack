@@ -61,6 +61,16 @@ export function holdStill(el: Element | null | undefined, ms = 1500) {
   }
   const runAtHold = run
   requestAnimationFrame(step)
+  // 2026-11-30 owner: "still a jump after pasting" - a box drawn between two frames was painted once before the frame correction.
+  // A ResizeObserver runs after layout and BEFORE paint, so a part above growing or shrinking is corrected in the same frame.
+  if (typeof ResizeObserver === 'undefined') return
+  const ro = new ResizeObserver(() => {
+    if (me !== holdRun || run !== runAtHold || !el.isConnected || performance.now() - t0 > ms) { ro.disconnect(); return }
+    const d = el.getBoundingClientRect().top - top0
+    if (Math.abs(d) >= 1) box.scrollTop += d
+  })
+  for (let p = el.parentElement; p && p !== box.parentElement; p = p.parentElement) ro.observe(p)   // anything above the element changes the size of one of these
+  setTimeout(() => ro.disconnect(), ms + 100)
 }
 
 // 2026-11-30 owner: "scrolls to just before History and bookmarks, then slows, then lands" - several scrolls fired while the opened part was
