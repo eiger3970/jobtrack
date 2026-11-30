@@ -1895,3 +1895,8 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 @keyframes jts-step-pulse { 50% { box-shadow: 0 0 0 6px rgba(255,176,32,.18); } }
 @media (prefers-reduced-motion: reduce) { .jts-steps li.now .jts-step-ic { animation: none; } }
 .jts-now { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.8rem 0 0; font-weight: 700; text-align: center; }
+
+.jts-lost-say { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; color: #f0eeff; }
+.jts-lost-say svg { flex-shrink: 0; }
+.jts-lost .btn-glow { display: inline-flex; align-items: center; gap: 0.5rem; }
+.jts-again-txt { font-weight: 700; }
