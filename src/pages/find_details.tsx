@@ -830,12 +830,24 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   const canRead = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
   const pasteGo = (set: (v: string) => void, box: HTMLTextAreaElement | null) => {
     if (!canRead) { box?.focus(); return }
-    navigator.clipboard.readText().then(v => { if (v.trim().length >= 12) fill(v); else if (v.trim()) set(v); else box?.focus() }).catch(() => box?.focus())
+    // 2026-11-30 owner: Firefox's Share > Copy puts a LINK on the clipboard (text/uri-list), not plain text - readText() came back empty;
+    // read() asks for every type, plain text first, then the link
+    const use = (v: string) => { if (v.trim().length >= 12) fill(v); else if (v.trim()) set(v); else box?.focus() }
+    const viaRead = async (): Promise<string> => {
+      if (!navigator.clipboard.read) return ''
+      for (const item of await navigator.clipboard.read()) for (const type of ['text/plain', 'text/uri-list']) if (item.types.includes(type)) {
+        const v = await (await item.getType(type)).text()
+        const line = type === 'text/uri-list' ? (v.split(/\r?\n/).find(l => l.trim() && !l.startsWith('#')) ?? '') : v
+        if (line.trim()) return line
+      }
+      return ''
+    }
+    viaRead().catch(() => '').then(v => v || navigator.clipboard.readText().catch(() => '')).then(use)
   }
   const pasteBox = (val: string, set: (v: string) => void) => <>
     {(mobile || isApp()) && !val.trim() && <button type="button" className={'btn btn-glow fd-btn fd-paste-go' + (handStep === 4 ? ' jt-guidance-glow' : '')} onClick={x => pasteGo(set, (x.currentTarget.nextElementSibling as HTMLTextAreaElement | null))}>{t('fd.pasteBtn')}</button>}
     <textarea className={'jr-ad' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
-      onPaste={x => { const v = x.clipboardData.getData('text'); if (v.trim().length >= 12) { x.preventDefault(); fill(v) } }} />
+      onPaste={x => { const v = x.clipboardData.getData('text') || (x.clipboardData.getData('text/uri-list').split(/\r?\n/).find(l => l.trim() && !l.startsWith('#')) ?? ''); if (v.trim().length >= 12) { x.preventDefault(); fill(v) } }} />   {/* 2026-11-30: a copied link arrives as text/uri-list */}
     {val.trim() && <button type="button" className="btn-secondary fd-btn fd-fill-ad jt-guidance-glow" onClick={() => fill(val)}>{t('jr.adFill')}</button>}   {/* 2026-11-18 owner: once pasted, Fill from the ad is the next tap, so it pulses */}
     {note && <span className="fd-note">{note}</span>}
     {rej && <button type="button" className="btn-secondary fd-btn" onClick={() => { onUpdate(a.id, { status: 'rejected' }); setRej(false) }}>{t('jr.setRejected')}</button>}
