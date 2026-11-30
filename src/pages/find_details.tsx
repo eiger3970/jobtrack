@@ -805,6 +805,15 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   // 2026-11-18 owner: History and bookmarks open on the phone -> Copy company name pulses; once tapped, the Ctrl+V here box pulses until something is pasted
   const [, setCoCopied] = useState(false)   // kept for the copy callback; the paste box now follows handStep
   const [handStep, setHandStep] = useState(0)   // phone hand search: the step the user is on (4 = paste the job ad)
+  // 2026-11-30 owner: back from Firefox History, step 4's Paste link button was below the screen - it scrolls into view on return
+  useEffect(() => {
+    if (handStep < 2) return   // after Copy company name: the person went to Firefox and comes back to paste
+    const back = () => { if (document.visibilityState !== 'visible') return
+      const el = Array.from(document.querySelectorAll<HTMLElement>('.fd-paste-go')).find(x => x.offsetParent)
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
+    document.addEventListener('visibilitychange', back); window.addEventListener('focus', back)
+    return () => { document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back) }
+  }, [handStep >= 2])
   const installBtn = canAddon ? <>
                   {/* 2026-11-19 owner: after installing, the button stayed - Firefox gives the add-on's page script only to pages
                       loaded AFTER the install, so this open page can't hear it. After the click: one button that reloads. */}
@@ -816,8 +825,16 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
                     : <button type="button" className="btn btn-glow fd-btn" onClick={() => window.location.reload()}>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '.4rem' }}><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>{t('fd.addonReload')}</button>}
   </> : undefined
+  // 2026-11-30 owner: step 4 took 5 taps (leave History, scroll, tap the box, tap again, Paste) - one Paste link button reads the clipboard
+  // (iOS then shows its own Paste bubble: 2 taps); no clipboard reading (older Firefox) = the button just puts the cursor in the box
+  const canRead = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
+  const pasteGo = (set: (v: string) => void, box: HTMLTextAreaElement | null) => {
+    if (!canRead) { box?.focus(); return }
+    navigator.clipboard.readText().then(v => { if (v.trim().length >= 12) fill(v); else if (v.trim()) set(v); else box?.focus() }).catch(() => box?.focus())
+  }
   const pasteBox = (val: string, set: (v: string) => void) => <>
-    <textarea className={'jr-ad' + (handStep === 4 && !val.trim() ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
+    {(mobile || isApp()) && !val.trim() && <button type="button" className={'btn btn-glow fd-btn fd-paste-go' + (handStep === 4 ? ' jt-guidance-glow' : '')} onClick={x => pasteGo(set, (x.currentTarget.nextElementSibling as HTMLTextAreaElement | null))}>{t('fd.pasteBtn')}</button>}
+    <textarea className={'jr-ad' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
       onPaste={x => { const v = x.clipboardData.getData('text'); if (v.trim().length >= 12) { x.preventDefault(); fill(v) } }} />
     {val.trim() && <button type="button" className="btn-secondary fd-btn fd-fill-ad jt-guidance-glow" onClick={() => fill(val)}>{t('jr.adFill')}</button>}   {/* 2026-11-18 owner: once pasted, Fill from the ad is the next tap, so it pulses */}
     {note && <span className="fd-note">{note}</span>}

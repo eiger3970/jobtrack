@@ -2126,6 +2126,7 @@
     "fd.linkH": {"en": "History and bookmarks search", "de": "Verlauf- und Lesezeichen-Suche", "fr": "Recherche historique et favoris"},
     "fd.linkHist": {"en": "Computer -> JobTrack -> tap {copy} -> Firefox -> press Ctrl+H -> tap Search history -> press Ctrl+V -> scroll to {date} -> press and hold the job ad result -> tap Copy Link.", "de": "Computer -> JobTrack -> {copy} antippen -> Firefox -> Strg+H drücken -> Verlauf durchsuchen antippen -> Strg+V drücken -> zu {date} scrollen -> Ergebnis der Stellenanzeige gedrückt halten -> Link kopieren antippen.", "fr": "Ordinateur -> JobTrack -> touchez {copy} -> Firefox -> appuyez sur Ctrl+H -> touchez Rechercher dans l'historique -> appuyez sur Ctrl+V -> défilez jusqu'au {date} -> maintenez le résultat de l'offre -> touchez Copier le lien."},
     "fd.syncTip": {"en": "Tip: History keeps switching off on the phone? Tick it on the computer too - Firefox copies the computer's choice to the phone.", "de": "Tipp: Verlauf schaltet sich auf dem Handy immer wieder aus? Auch auf dem Computer ankreuzen - Firefox übernimmt die Wahl des Computers auf das Handy.", "fr": "Astuce\u202f: l'historique se désactive toujours sur le téléphone\u202f? Cochez-le aussi sur l'ordinateur - Firefox copie le choix de l'ordinateur sur le téléphone."},
+    "fd.pasteBtn": {"en": "Paste link", "de": "Link einfügen", "fr": "Coller le lien"},
     "fd.syncIsOn": {"en": "Already on? Hide these steps", "de": "Schon eingeschaltet? Schritte ausblenden", "fr": "Déjà activé\u202f? Masquer ces étapes"},
     "fd.syncBack": {"en": "History sync: show steps", "de": "Verlauf-Synchronisierung: Schritte zeigen", "fr": "Synchronisation de l'historique : afficher les étapes"},
     "fd.tutorial": {"en": "Tutorial", "de": "Anleitung", "fr": "Tutoriel"},
@@ -2280,7 +2281,7 @@
     "fd.handH": {"en": "Search Firefox History by hand:", "de": "Firefox-Verlauf von Hand durchsuchen:", "fr": "Chercher à la main dans l'historique de Firefox :"},
     "fd.hand2": {"en": "Firefox -> ⋯ (3 dots) -> History -> search icon -> paste into Firefox's search box -> tap X or the keyboard's blue arrow (the keyboard closes) -> long titles: turn the phone sideways", "de": "Firefox -> ⋯ (3 Punkte) -> Verlauf -> Suchsymbol -> in das Firefox-Suchfeld einfügen -> X oder blauen Pfeil der Tastatur antippen (Tastatur schliesst) -> lange Titel: Handy quer drehen", "fr": "Firefox -> ⋯ (3 points) -> Historique -> icône de recherche -> collez dans le champ de recherche de Firefox -> touchez X ou la flèche bleue du clavier (le clavier se ferme) -> titres longs : tournez le téléphone"},
     "fd.hand3": {"en": "Press and hold the job ad -> Share -> Copy", "de": "Stelleninserat gedrückt halten -> Teilen -> Kopieren", "fr": "Appuyez longuement sur l'annonce -> Partager -> Copier"},
-    "fd.hand4": {"en": "Back in JobTrack, paste into the Paste here (Ctrl+V) box below", "de": "Zurück in JobTrack, unten in das Feld Hier einfügen (Strg+V) einfügen", "fr": "De retour dans JobTrack, collez dans le champ Coller ici (Ctrl+V) ci-dessous"},
+    "fd.hand4": {"en": "JobTrack -> tap Paste link -> tap Paste", "de": "JobTrack -> Link einfügen antippen -> Einfügen antippen", "fr": "JobTrack -> touchez Coller le lien -> touchez Coller"},
     "fd.copyCompany": {
       "en": "Copy company name",
       "de": "Firmennamen kopieren",
