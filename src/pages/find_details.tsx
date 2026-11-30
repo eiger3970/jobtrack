@@ -248,6 +248,8 @@ function SyncSteps({ t }: { t: (k: string) => string }) {
     <GuideRow t={t} title={t('fd.syncH')} group="sync" noText />
     <StepList t={t} keys={GUIDE_STEPS.sync} store="jt-sync-done" versionBtn={k => { const w = which(k); return w ? (x => <button type="button" className="jr-bm-again" onClick={() => setVer(v => v === w ? null : w)}>{x}</button>) : undefined }}
       below={k => ver && which(k) === ver ? <span className="fd-side">{t(ver === 'pc' ? 'fd.verPc' : 'fd.verPh')}</span> : null} />   {/* 2026-11-30 owner: the step's own device decides - computer steps show the computer's version path, phone steps the phone's (no device word: the step already says it) */}
+    {/* 2026-11-30 owner: History kept switching off on the phone - Firefox Sync shares the on/off choice, an unticked computer turns the phone off again */}
+    <p className="fd-side">{t('fd.syncTip')}</p>
   </>
 }
 
