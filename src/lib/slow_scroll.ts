@@ -16,7 +16,7 @@ export function slowScroll(el: Element | null | undefined, block: 'start' | 'cen
   const top = page ? 0 : box.getBoundingClientRect().top
   const view = page ? window.innerHeight : box.clientHeight
   const r = el.getBoundingClientRect()
-  let d = r.top - top
+  let d = r.top - top - (block === 'start' ? parseFloat(getComputedStyle(el).scrollMarginTop) || 0 : 0)   // keep the small gap above (scroll-margin-top)
   if (block === 'center') d -= (view - r.height) / 2
   if (block === 'nearest') { if (r.top >= top && r.bottom <= top + view) return; d = r.top < top ? d : r.bottom - (top + view) }
   const from = box.scrollTop, t0 = performance.now()

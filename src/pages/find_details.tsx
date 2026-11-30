@@ -791,13 +791,15 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     if (Object.keys(patch).length) onUpdate(a.id, patch as Patch)
     // 2026-11-05 owner: after a fill, show the form (check no pills are left), then point at the next job needing details
     if (filled.length) {
-      setTimeout(() => slowScroll(document.getElementById('jr-card'), 'start'), 500)
+      // 2026-11-30 owner: glide to the new data itself (the first row marked NEW: the link, or the email), at the top of the screen
+      setTimeout(() => slowScroll(document.querySelector('#jr-card .jr-row.jr-new') || document.getElementById('jr-card'), 'start'), 500)
       // 2026-11-19 owner: the form copy went by "too fast for me to study" - no second jump; the Next button only glows, the person scrolls on when ready
       ;(window as unknown as { __jrHold?: number }).__jrHold = Date.now()
       setTimeout(() => { document.getElementById('jr-nextgap')?.classList.add('jt-guidance-glow') }, 1500)
     }
     setSite(p.siteDomain); setRej(p.statusHint === 'rejected' && a.status !== 'rejected')
-    setNote(filled.length ? t('jr.adDone').replace('{list}', filled.join(', ')) : (p.postal || p.city || p.street ? t('jr.adHave') : (p.statusHint || p.siteDomain ? t('jr.adEmailOnly') : t('jr.adNone'))))
+    // 2026-11-30 owner: "Filled in: Link zum Online-Formular" removed - nobody can read it during the glide, the NEW tag in the form says it
+    setNote(filled.length ? '' : (p.postal || p.city || p.street ? t('jr.adHave') : (p.statusHint || p.siteDomain ? t('jr.adEmailOnly') : t('jr.adNone'))))
     setAd(''); setAd2('')
   }
   const q = encodeURIComponent
