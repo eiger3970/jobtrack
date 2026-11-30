@@ -185,6 +185,46 @@ export function ClearBox({ L, n, at, onClear, extra }: { L: Tx; n: number; at: n
   )
 }
 
+const STEP_IC = [
+  'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2', // QR
+  'M9 15l6-6M8 11l-2 2a3 3 0 0 0 4 4l2-2M16 13l2-2a3 3 0 0 0-4-4l-2 2',       // link
+  'M4 9h13l-4-4M20 15H7l4 4',                                                   // both ways
+  'M5 12.5l4.5 4.5L19 7.5',                                                     // done
+]
+const STEP_TXT = ['Scan', 'Link', 'Send', 'Synced']
+// what this machine is doing now, per step
+function nowLine(phone: boolean, step: number, left: number | null) {
+  if (step === 1) return phone ? 'Phone: scan the QR on the computer' : 'Computer: waiting for the phone to scan this QR'
+  if (step === 2) return phone ? `Phone: linking to the computer${left !== null ? ` - ${left} s` : ''}` : 'Computer: phone linked, waiting for its jobs'
+  if (step === 3) return phone ? 'Phone: jobs sent, the computer is merging' : 'Computer: merging both lists, sending them back'
+  return phone ? 'Phone: synced' : 'Computer: synced'
+}
+const STEP_MS = 1500
+function useHeldStep(target: number) {
+  const [shown, setShown] = useState(target)
+  useEffect(() => {
+    if (target < shown) { setShown(target); return }   // a retry starts over at once
+    if (target === shown) return
+    const id = setTimeout(() => setShown(n => n + 1), STEP_MS)
+    return () => clearTimeout(id)
+  }, [target, shown])
+  return shown
+}
+function SyncSteps({ phone, step, left }: { phone: boolean; step: number; left: number | null }) {
+  return (
+    <div className="jts-steps" role="status" aria-live="polite">
+      <ol>{STEP_TXT.map((label, i) => {
+        const n = i + 1, cls = n < step || step === 4 ? 'done' : n === step ? 'now' : ''
+        return <li key={label} className={cls}>
+          <span className="jts-step-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={STEP_IC[i]} /></svg></span>
+          <span className="jts-step-txt">{label}</span>
+        </li>
+      })}</ol>
+      <p className="jts-now">{step < 4 && <span className="jts-spin" />}{nowLine(phone, step, left)}</p>
+    </div>
+  )
+}
+
 export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onClose }: Props) {
   const L: Tx = (en, de, fr) => (lang === 'de' ? de : lang === 'fr' ? fr : en)
   // the phone arrives with #sync=...&e=... from the QR, or scans it (app)
@@ -195,6 +235,17 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   const [qr, setQr] = useState('')
   const [result, setResult] = useState<MergeResult | null>(() => (import.meta.env.DEV && window.location.hash === '#preview=syncdone' ? ({ apps: new Array(35).fill(null), fromPhone: 0, fromComputer: 35, both: 0, removed: 0, joined: 0, merged: 0 } as unknown as MergeResult) : null))
   const [attempt, setAttempt] = useState(0)
+  // 2026-11-30 owner: "phone shows a tick, desktop shows no confirmation" - both screens now show the same 4 steps and what
+  // this machine is doing right now; the phone counts down its 25 s wait
+  const [linked, setLinked] = useState(false)
+  const phoneEnd = useRef(Date.now() + 25000)
+  const [phoneLeft, setPhoneLeft] = useState(25)
+  useEffect(() => {
+    if (!phone || state !== 'waiting') return
+    phoneEnd.current = Date.now() + 25000
+    const id = setInterval(() => setPhoneLeft(Math.max(0, Math.ceil((phoneEnd.current - Date.now()) / 1000))), 500)
+    return () => clearInterval(id)
+  }, [phone, state, attempt])
   // computer: the QR stays open 30 seconds; a small countdown shows the last minute, then the 'no link' help fades in
   const deskEnd = useRef(Date.now() + 30000)
   const [deskLeft, setDeskLeft] = useState<number | null>(null)
@@ -233,6 +284,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
       // computer: the relay closes idle sockets - reconnect quietly, the QR stays valid; the countdown decides when to give up
       lost: () => { if (!phone) { if (!gone) retry = setTimeout(() => setAttempt(n => n + 1), 1000) } else setState(s => (s === 'done' || s === 'cleared' ? s : 'lost')) },
       peers: n => {
+        if (n >= 2) setLinked(true)
         if (phone && n >= 2 && !sent && l) {
           sent = true
           setState('syncing')
@@ -286,6 +338,12 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   }
 
   const title = phone ? L('Sync with the computer', 'Mit dem Computer synchronisieren', "Synchroniser avec l'ordinateur") : L('Sync with your phone', 'Mit dem Telefon synchronisieren', 'Synchroniser avec votre téléphone')
+  // 2026-11-30 owner: "message needs to appear longer than a nanosecond" - link and send take milliseconds, so the bar
+  // moves on one step at a time, each step stays at least STEP_MS on screen; the result box waits for the last step
+  const target = state === 'done' ? 4 : state === 'syncing' ? 3 : linked || (phone && state === 'waiting') ? 2 : 1
+  const shown = useHeldStep(target)
+  const holding = shown < 4
+
   let body
   if (state === 'cleared') body = (
     <div className="jts-done">
@@ -293,6 +351,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
       <p>{L('Your list is on your phone. Last step: close this browser window.', 'Ihre Liste ist auf Ihrem Telefon. Letzter Schritt: dieses Browserfenster schliessen.', 'Votre liste est sur votre téléphone. Dernière étape: fermez cette fenêtre du navigateur.')}</p>
     </div>
   )
+  else if (state === 'done' && holding) body = null   // the steps finish on screen first
   else if (state === 'done' && result) body = (<>
     <Done r={result} L={L} />
     {phone && hashLink && !isApp() && <p className="jts-app-line">{L('This synced the browser. Using the JobTrack app? Sync from inside the app.', 'Synchronisiert wurde der Browser. JobTrack-App? In der App synchronisieren.', "Le navigateur est synchronisé. Vous utilisez l'app JobTrack\u202f? Synchronisez depuis l'app.")}</p>}
@@ -320,7 +379,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
       </div>
       <Scanner L={L} onLink={l => { setLink(l); setState('waiting') }} onTimeout={close} />
     </>
-  else if (phone) body = <p className="jts-wait" role="status" aria-label={L('Code scanned, syncing...', 'Code gescannt, synchronisiere...', 'Code scanné, synchronisation...')}><svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="#00ff41" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" opacity=".35" /><path d="M7 12.5l3.2 3.2L17 8.8" /></svg></p>
+  else if (phone) body = null   // 2026-11-30 owner: the tick here read as 'done' while still linking - the steps above say it now
   else body = (<>
     {/* 2026-11-10 owner: the computer window follows the phone app: pictures, the QR in the big square, almost no words */}
 <div className="jts-pic" role="img" aria-label={L('Computer shows a QR code, phone scans it', 'Computer zeigt einen QR-Code, Telefon scannt ihn', "L'ordinateur affiche un code QR, le téléphone le scanne")}>
@@ -340,6 +399,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   return (
     <div className="modal" onClick={close}>
       <div className="modal-content jts-panel" aria-label={title} onClick={e => e.stopPropagation()}>
+        {state !== 'cleared' && state !== 'lost' && !(phone && state === 'scan') && <SyncSteps phone={phone} step={shown} left={phone && shown === 2 && state === 'waiting' ? phoneLeft : null} />}
                 {body}
         {state !== 'cleared' && <>
           {/* 2026-10-14 owner: same picture as /transfer - shared component, relay variant */}
