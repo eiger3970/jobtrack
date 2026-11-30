@@ -132,7 +132,7 @@ function InstallSteps({ t, button }: { t: (k: string) => string; button?: ReactN
   return <StepList t={t} keys={button ? ['fd.inst1b', 'fd.inst2', 'fd.inst3'] : ['fd.inst1', 'fd.inst2', 'fd.inst3']} store="jt-inst-done" first={button} />
 }
 // 2026-11-21 owner: desktop, phone and app show the same thing - numbered steps on screen with the tappable strikethrough (install steps, History sync steps)
-function StepList({ t, keys, store, versionBtn, first }: { t: (k: string) => string; keys: string[]; store: string; versionBtn?: (k: string) => ((v: string) => ReactNode) | undefined; first?: ReactNode }) {
+function StepList({ t, keys, store, versionBtn, first, below }: { t: (k: string) => string; keys: string[]; store: string; versionBtn?: (k: string) => ((v: string) => ReactNode) | undefined; first?: ReactNode; below?: (k: string) => ReactNode }) {
   const key = store
   const [done, setDone] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } })
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(done)) } catch { /* private mode */ } }, [done])
@@ -148,7 +148,7 @@ function StepList({ t, keys, store, versionBtn, first }: { t: (k: string) => str
       {/* 2026-11-21 owner: the button and its next part are one step - same line, joined by an arrow, no gap */}
       {keys.map((k, i) => i === 0 && first
         ? <li key={k} className="fd-step-btn">{first}<span className={done.includes(k + ':0') ? 'fd-done' : undefined}>{' -> '}</span><Segs id={k} text={t(k)} versionBtn={versionBtn?.(k)} /></li>
-        : <li key={k}><Segs id={k} text={t(k)} versionBtn={versionBtn?.(k)} /></li>)}
+        : <li key={k}><Segs id={k} text={t(k)} versionBtn={versionBtn?.(k)} />{below?.(k)}</li>)}   {/* 2026-11-30 owner: the version line sat under step 4, below the screen - it now opens right under the step that was tapped */}
     </ol>
   </DoneCtx.Provider>
 }
@@ -246,8 +246,8 @@ function SyncSteps({ t }: { t: (k: string) => string }) {
   const which = (k: string): 'pc' | 'ph' | null => k === 'fd.sync1a' ? 'pc' : k === 'fd.sync2a' ? 'ph' : null
   return <>
     <GuideRow t={t} title={t('fd.syncH')} group="sync" noText />
-    <StepList t={t} keys={GUIDE_STEPS.sync} store="jt-sync-done" versionBtn={k => { const w = which(k); return w ? (x => <button type="button" className="jr-bm-again" onClick={() => setVer(v => v === w ? null : w)}>{x}</button>) : undefined }} />
-    {ver && <p className="fd-side" style={{ display: 'block' }}>{t('fd.verCheck')} {t(ver === 'pc' ? 'fd.verPc' : 'fd.verPh')}</p>}
+    <StepList t={t} keys={GUIDE_STEPS.sync} store="jt-sync-done" versionBtn={k => { const w = which(k); return w ? (x => <button type="button" className="jr-bm-again" onClick={() => setVer(v => v === w ? null : w)}>{x}</button>) : undefined }}
+      below={k => ver && which(k) === ver ? <span className="fd-side">{t('fd.verCheck')} {t(ver === 'pc' ? 'fd.verPc' : 'fd.verPh')}</span> : null} />
   </>
 }
 
