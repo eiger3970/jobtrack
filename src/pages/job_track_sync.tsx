@@ -43,12 +43,12 @@ const words = (room: string) => {
 
 // 2026-11-05 owner: "too much verbose text, just make svg images" - one tick, the job count, then icon + number chips (full wording on tap/hover and for screen readers)
 const SV = { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
-const ICON_JOIN = <svg {...SV}><path d="M9 15l6-6M10 6l1-1a4 4 0 015.7 5.7l-1 1M14 18l-1 1a4 4 0 01-5.7-5.7l1-1" /></svg>
-const ICON_BOTH = <svg {...SV}><rect x="3" y="6" width="11" height="14" rx="2" /><rect x="10" y="3" width="11" height="14" rx="2" /></svg>
-const ICON_MERGE = <svg {...SV}><path d="M6 4v6a6 6 0 006 6h0a6 6 0 006-6V4M12 16v5" /></svg>
+const ICON_JOIN = <svg {...SV}><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 12h6M15 12h6" /></svg>   // git commit: two copies became one
+const ICON_BOTH = <svg {...SV}><path d="M6 3v12M15 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M18 9a9 9 0 0 1-9 9" /></svg>   // git branch: both copies kept
+const ICON_MERGE = <svg {...SV}><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6 21V9a9 9 0 0 0 9 9" /></svg>   // git merge
 const ICON_BIN = <svg {...SV}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
 function Done({ r, L }: { r: MergeResult; L: Tx }) {
-  // 2026-11-30 owner: "bottom left shows a weird Y 1" - the meaning was only a mouse hover; a short word now sits next to the count
+  // 2026-11-30 owner: "stick with standard git imagery" - merge, branch, commit icons. Earlier: "bottom left shows a weird Y 1" - the meaning was only a mouse hover; a short word now sits next to the count
   const chip = (icon: ReactNode, n: number, label: string, word: string) => <span className="jts-chip" title={label} aria-label={`${label}: ${n}`} role="img">{icon}<b>{n}</b><span className="jts-chip-word">{word}</span></span>
   return (
     <div className="jts-done">
