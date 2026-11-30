@@ -840,12 +840,15 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   // 2026-11-30 owner: step 4 took 5 taps (leave History, scroll, tap the box, tap again, Paste) - one Paste link button reads the clipboard
   // (iOS then shows its own Paste bubble: 2 taps); no clipboard reading (older Firefox) = the button just puts the cursor in the box
   const canRead = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
+  const [pasted, setPasted] = useState(false)   // the Paste link button shows a tick for a moment
+  const [showBox, setShowBox] = useState(false)   // the paste box, only when the clipboard couldn't be read
   const pasteGo = (set: (v: string) => void, box: HTMLTextAreaElement | null) => {
-    if (!canRead) { box?.focus(); return }
+    if (!canRead) { setShowBox(true); setTimeout(() => box?.focus(), 50); return }
     // 2026-11-30 owner: Firefox's Share > Copy puts a LINK on the clipboard (text/uri-list), not plain text - readText() came back empty;
     // read() asks for every type, plain text first, then the link
-    // 2026-11-30 owner: "I didn't see the paste box get filled" - the link shows in the box for a moment, then fills and glides to the form
-    const use = (v: string) => { if (v.trim().length >= 12) { set(v); setTimeout(() => fill(v), 1200) } else if (v.trim()) set(v); else box?.focus() }
+    // 2026-11-30 owner: "if it's pasting automatically, no need for the paste box, just a tick" - fill at once, the button shows a tick, then the usual glide to the form;
+    // the paste box only appears when the clipboard can't be read or held nothing usable
+    const use = (v: string) => { if (v.trim().length >= 12) { setPasted(true); setTimeout(() => setPasted(false), 2500); fill(v) } else { setShowBox(true); if (v.trim()) set(v); else setTimeout(() => box?.focus(), 50) } }
     const viaRead = async (): Promise<string> => {
       if (!navigator.clipboard.read) return ''
       for (const item of await navigator.clipboard.read()) for (const type of ['text/plain', 'text/uri-list']) if (item.types.includes(type)) {
@@ -857,14 +860,15 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     }
     viaRead().catch(() => '').then(v => v || navigator.clipboard.readText().catch(() => '')).then(use)
   }
-  const pasteBox = (val: string, set: (v: string) => void) => <>
-    {(mobile || isApp()) && !val.trim() && <button type="button" className={'btn btn-glow fd-btn fd-paste-go' + (handStep === 4 ? ' jt-guidance-glow' : '')} onClick={x => pasteGo(set, (x.currentTarget.nextElementSibling as HTMLTextAreaElement | null))}>{t('fd.pasteBtn')}</button>}
-    <textarea className={'jr-ad' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => slowScroll(el, 'center'), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
+  const pasteBox = (val: string, set: (v: string) => void) => { const phone = mobile || isApp(); return <>
+    {phone && !val.trim() && <button type="button" className={'btn btn-glow fd-btn fd-paste-go' + (handStep === 4 && !pasted ? ' jt-guidance-glow' : '')} onClick={x => pasteGo(set, (x.currentTarget.nextElementSibling as HTMLTextAreaElement | null))}>
+      {pasted ? <><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '.4rem' }}><path d="M20 6 9 17l-5-5" /></svg>{t('fd.pasted')}</> : t('fd.pasteBtn')}</button>}
+    <textarea hidden={phone && canRead && !showBox && !val.trim()} className={'jr-ad' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => slowScroll(el, 'center'), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
       onPaste={x => { const v = x.clipboardData.getData('text') || (x.clipboardData.getData('text/uri-list').split(/\r?\n/).find(l => l.trim() && !l.startsWith('#')) ?? ''); if (v.trim().length >= 12) { x.preventDefault(); fill(v) } }} />   {/* 2026-11-30: a copied link arrives as text/uri-list */}
     {val.trim() && <button type="button" className="btn-secondary fd-btn fd-fill-ad jt-guidance-glow" onClick={() => fill(val)}>{t('jr.adFill')}</button>}   {/* 2026-11-18 owner: once pasted, Fill from the ad is the next tap, so it pulses */}
     {note && <span className="fd-note">{note}</span>}
     {rej && <button type="button" className="btn-secondary fd-btn" onClick={() => { onUpdate(a.id, { status: 'rejected' }); setRej(false) }}>{t('jr.setRejected')}</button>}
-  </>
+  </> }
 
   const statusBelow = addon && isOpen('link') && !hist.results.length && !hist.email   // 2026-11-07 owner: while the History option is open and still searching, status lines sit under its button; once a link is found the list folds away and the AI-failed note moves up to the top, fading in beside the result
   const histStatus = (<>
