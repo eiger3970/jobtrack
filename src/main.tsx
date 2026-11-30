@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LanguageProvider } from './context/language'
 import JobTrack from './pages/job_track'
+import CrashCatcher from './components/crash_catcher'
 import './index.css'
 import { mirrorToNative, restoreFromNative } from './lib/durable'
 
@@ -16,7 +17,7 @@ restoreFromNative().catch(() => {}).finally(() => {
   createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LanguageProvider>
-      <JobTrack />
+      <CrashCatcher><JobTrack /></CrashCatcher>
     </LanguageProvider>
   </StrictMode>,
   )
