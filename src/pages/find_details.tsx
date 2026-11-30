@@ -1,4 +1,4 @@
-import { slowScroll } from '../lib/slow_scroll'
+import { slowScroll, holdStill } from '../lib/slow_scroll'
 import { useState, useEffect, useRef, createContext, useContext, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { swissDate, jobRoomMissing, jobRoomEntry, isJobLink, type Application, type JobRoomEntry } from '../lib/orp'
@@ -788,7 +788,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     if (patch.link) patch.linkFrom = 'user'   // pasted by the person: counts as the application link
     if (!a.adText) patch.adText = text.slice(0, 20000)
     const filled = Object.keys(patch).filter(k => k !== 'adText' && k !== 'linkFrom').map(k => FIELDS.find(f => f.k === k)?.label ?? k)
-    if (Object.keys(patch).length) onUpdate(a.id, patch as Patch)
+    if (Object.keys(patch).length) { holdStill(document.getElementById('jr-card'), 4500); onUpdate(a.id, patch as Patch) }
     // 2026-11-05 owner: after a fill, show the form (check no pills are left), then point at the next job needing details
     if (filled.length) {
       // 2026-11-30 owner: glide to the new data itself (the first row marked NEW: the link, or the email), at the top of the screen

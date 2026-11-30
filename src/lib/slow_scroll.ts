@@ -42,3 +42,19 @@ export function slowScroll(el: Element | null | undefined, block: 'start' | 'cen
   }
   requestAnimationFrame(step)
 }
+
+// 2026-11-30 owner: "up, then down and fast" - after a fill, new boxes appear ABOVE the screen; Safari on the iPhone does not keep the view still
+// (Chrome does: scroll anchoring), so everything jumped down. Until the glide starts, this keeps the given element where it is on screen.
+let holdRun = 0
+export function holdStill(el: Element | null | undefined, ms = 1500) {
+  if (!el) return
+  const box = scroller(el), top0 = el.getBoundingClientRect().top, t0 = performance.now(), me = ++holdRun
+  const step = (now: number) => {
+    if (me !== holdRun || run !== runAtHold || !el.isConnected) return
+    const d = el.getBoundingClientRect().top - top0
+    if (Math.abs(d) >= 1) box.scrollTop += d
+    if (now - t0 < ms) requestAnimationFrame(step)
+  }
+  const runAtHold = run
+  requestAnimationFrame(step)
+}
