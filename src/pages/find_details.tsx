@@ -812,14 +812,20 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   const [handStep, setHandStep] = useState(0)   // phone hand search: the step the user is on (4 = paste the job ad)
   // 2026-11-30 owner: back from Firefox History, step 4's Paste link button was below the screen - it scrolls into view on return
   useEffect(() => {
-    if (handStep < 2 && openOpt !== 'link') return   // History search open (or Copy company name tapped): the person went to Firefox and comes back to paste. 2026-11-30 owner: copied the link without tapping Copy company name - no scroll came
-    const back = () => { if (document.visibilityState !== 'visible') return
+    if (!(mobile || isApp())) return   // 2026-11-30 owner: still had to scroll by hand - any visible Paste link button is the target on return
+    // away = the page was hidden or lost focus; coming back after more than 1.5 s (Firefox, not the short iOS Paste bubble) glides to Paste link.
+    // iOS does not always fire visibilitychange when switching apps, so blur/focus and pageshow count too
+    let awayAt = 0
+    const away = () => { if (!awayAt) awayAt = Date.now() }
+    const back = () => { if (document.visibilityState !== 'visible' || !awayAt) return
+      const gone = Date.now() - awayAt; awayAt = 0; if (gone < 1500) return
       const el = Array.from(document.querySelectorAll<HTMLElement>('.fd-paste-go')).find(x => x.offsetParent)
       if (el) setTimeout(() => slowScroll(el, 'center'), 300) }
-    // only on coming back from another app: window 'focus' also fired when the iOS Paste bubble closed and fought the jump to the filled form
-    document.addEventListener('visibilitychange', back)
-    return () => document.removeEventListener('visibilitychange', back)
-  }, [handStep >= 2, openOpt === 'link'])
+    const vis = () => document.visibilityState === 'visible' ? back() : away()
+    document.addEventListener('visibilitychange', vis); window.addEventListener('blur', away); window.addEventListener('pagehide', away)
+    window.addEventListener('focus', back); window.addEventListener('pageshow', back)
+    return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('blur', away); window.removeEventListener('pagehide', away); window.removeEventListener('focus', back); window.removeEventListener('pageshow', back) }
+  }, [])
   const installBtn = canAddon ? <>
                   {/* 2026-11-19 owner: after installing, the button stayed - Firefox gives the add-on's page script only to pages
                       loaded AFTER the install, so this open page can't hear it. After the click: one button that reloads. */}
@@ -838,7 +844,8 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
     if (!canRead) { box?.focus(); return }
     // 2026-11-30 owner: Firefox's Share > Copy puts a LINK on the clipboard (text/uri-list), not plain text - readText() came back empty;
     // read() asks for every type, plain text first, then the link
-    const use = (v: string) => { if (v.trim().length >= 12) fill(v); else if (v.trim()) set(v); else box?.focus() }
+    // 2026-11-30 owner: "I didn't see the paste box get filled" - the link shows in the box for a moment, then fills and glides to the form
+    const use = (v: string) => { if (v.trim().length >= 12) { set(v); setTimeout(() => fill(v), 1200) } else if (v.trim()) set(v); else box?.focus() }
     const viaRead = async (): Promise<string> => {
       if (!navigator.clipboard.read) return ''
       for (const item of await navigator.clipboard.read()) for (const type of ['text/plain', 'text/uri-list']) if (item.types.includes(type)) {
