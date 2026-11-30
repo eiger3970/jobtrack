@@ -796,10 +796,15 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
       const t0 = Date.now()
       // 2026-11-30 owner: on the phone it stopped at "Amber = Job-Room requires it" - pasting a link the job already had marks nothing NEW, so the row is found by its field too
       const keys = Object.keys(patch).filter(k => k !== 'adText' && k !== 'linkFrom')
-      const go = () => { const row = document.querySelector<HTMLElement>('#jr-card .jr-row.jr-new') || keys.map(k => document.querySelector<HTMLElement>(`#jr-card .jr-row[data-k="${k}"]`)).find(Boolean)
-        if (row) slowScroll(row, 'start');   // 2026-11-30 owner: 'a bit higher' - the pasted row at the top, no half row above it
-        else if (Date.now() - t0 < 3000) setTimeout(go, 150); else slowScroll(document.getElementById('jr-card'), 'start') }
-      setTimeout(go, 600)   // the page settles (parts above close) before the glide starts
+      const find = () => document.querySelector<HTMLElement>('#jr-card .jr-row.jr-new') || keys.map(k => document.querySelector<HTMLElement>(`#jr-card .jr-row[data-k="${k}"]`)).find(Boolean)
+      // 2026-11-30 owner: "up, then down and fast" - the glide starts only once the page has stopped changing (the row in the same place twice in a row), then one slow glide
+      let lastTop = NaN
+      const go = () => { const row = find()
+        const top = row ? Math.round(row.getBoundingClientRect().top) : NaN
+        if (row && top === lastTop) { slowScroll(row, 'start'); return }
+        lastTop = top
+        if (Date.now() - t0 < 4000) setTimeout(go, 200); else slowScroll(row || document.getElementById('jr-card'), 'start') }
+      setTimeout(go, 300)
       // 2026-11-19 owner: the form copy went by "too fast for me to study" - no second jump; the Next button only glows, the person scrolls on when ready
       ;(window as unknown as { __jrHold?: number }).__jrHold = Date.now()
       setTimeout(() => { document.getElementById('jr-nextgap')?.classList.add('jt-guidance-glow') }, 1500)

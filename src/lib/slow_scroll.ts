@@ -9,7 +9,7 @@ const scroller = (el: Element): Element => {
   return document.scrollingElement || document.documentElement
 }
 // 2026-11-30 owner: "a scroll that stutters, then scrolls quickly" - the page changes height during the glide (parts above close after a fill),
-// so the glide re-aims at the element every frame instead of a distance measured once; a new glide stops the one before
+// callers wait for the page to settle first; a new glide stops the one before
 let run = 0
 export function slowScroll(el: Element | null | undefined, block: 'start' | 'center' | 'nearest' = 'start') {
   if (!el) return
@@ -27,18 +27,17 @@ export function slowScroll(el: Element | null | undefined, block: 'start' | 'cen
   }
   if (block === 'nearest' && !offset()) return
   const me = ++run
-  let from = box.scrollTop, t0 = 0, last = 0
+  let from = box.scrollTop, t0 = 0, last = 0, d = 0
   const ease = (x: number) => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2
   // the clock only runs while frames are drawn: after a fill the phone is busy for up to a second, and a clock that kept running
   // made the glide skip ahead and rush the rest (2026-11-30 owner: "stutters, then scrolls quickly")
   const step = (now: number) => {
     if (me !== run) return
-    if (!t0) { t0 = now; last = now; from = box.scrollTop }
+    if (!t0) { t0 = now; last = now; from = box.scrollTop; d = offset() }   // the distance is measured once: re-aiming every frame made it go up, then down fast on the iPhone (2026-11-30 owner)
     if (now - last > 50) t0 += now - last - 16
     last = now
     const x = Math.min(1, (now - t0) / SLOW_MS)
-    const target = box.scrollTop + offset()   // where the element is now, layout shifts included
-    box.scrollTop = from + (target - from) * ease(x)
+    box.scrollTop = from + d * ease(x)
     if (x < 1) requestAnimationFrame(step)
   }
   requestAnimationFrame(step)
