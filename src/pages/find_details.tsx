@@ -247,7 +247,7 @@ function SyncSteps({ t }: { t: (k: string) => string }) {
   return <>
     <GuideRow t={t} title={t('fd.syncH')} group="sync" noText />
     <StepList t={t} keys={GUIDE_STEPS.sync} store="jt-sync-done" versionBtn={k => { const w = which(k); return w ? (x => <button type="button" className="jr-bm-again" onClick={() => setVer(v => v === w ? null : w)}>{x}</button>) : undefined }}
-      below={k => ver && which(k) === ver ? <span className="fd-side">{t(phoneLike() || isApp() ? 'fd.verPh' : 'fd.verPc')}</span> : null} />   {/* 2026-11-30 owner: on the phone, show how to check the phone's Firefox version (the device in hand), on the computer the computer's */}
+      below={k => ver && which(k) === ver ? <span className="fd-side">{t(ver === 'pc' ? 'fd.verPc' : 'fd.verPh')}</span> : null} />   {/* 2026-11-30 owner: the step's own device decides - computer steps show the computer's version path, phone steps the phone's (no device word: the step already says it) */}
   </>
 }
 
