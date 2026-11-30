@@ -46,3 +46,11 @@ a { color: inherit; }
   .has-hover-info { cursor: help; }
   p.has-hover-info, th.has-hover-info { text-decoration: underline dotted rgba(240,238,255,.55); text-underline-offset: 4px; }
 }
+
+/* 2026-11-10 owner audit, copied to the app 2026-11-30: (1) iOS zooms the page when a form field is under 16px - force 16px on touch devices
+   for every text field site-wide. (2) scrollIntoView landed content under the phone clock - keep a top/bottom
+   margin for every programmatic scroll. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]), textarea, select { font-size: 16px !important; }
+}
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + .5rem); scroll-padding-bottom: 3rem; }   /* app: no navbar, the clock/notch area instead */
