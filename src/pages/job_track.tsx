@@ -17,7 +17,7 @@ import JobTrackSync, { clearComputer } from './job_track_sync'
 import { FILL_KEY } from '../lib/jobroom_fill'
 import { nextQuoteIndex, quoteAt } from '../lib/job_quotes'
 import BackupBar, { notBackedUp } from './job_track_backup'
-import { linkFromHash, merge, dedupe } from '../lib/jobtrack_sync'
+import { linkFromHash, merge, dedupe, withBasics } from '../lib/jobtrack_sync'
 import { parseAd } from '../lib/ad_parse'
 import { planReminders } from '../lib/reminders'
 import { saveFile, stamp } from '../lib/save_file'
@@ -94,7 +94,7 @@ function loadApps(): App[] {
   ] as App[]
   // DEV preview of the not-backed-up bar
   if (import.meta.env.DEV && typeof window !== 'undefined' && window.location.hash === '#preview=backup') return [{ id: 1, company: 'Bergbahnen Rinerhorn AG', role: 'Ski lift operator', date: '2026-09-12', status: 'applied', cv: '', cover: '', nextDate: '', notes: 'Staff housing offered\nStart By agreement Permanent' }, { id: 2, company: 'Example Semiconductor GmbH', role: 'Shift Equipment Maintenance Engineer - Etching 80 - 100% (f/m/d) - R0129808', date: '2026-10-14', status: 'applied', cv: '', cover: '', nextDate: '', notes: '' }, { id: 3, company: 'Example Hotel SA', role: 'Night receptionist', date: new Date().toISOString().slice(0, 10), status: 'applied', cv: 'cv.pdf', cover: '', nextDate: '', notes: '' }]
-  try { return JSON.parse(localStorage.getItem(STORAGE) || '[]') } catch { return [] }
+  try { const v = JSON.parse(localStorage.getItem(STORAGE) || '[]'); return Array.isArray(v) ? v.filter(a => a && typeof a === 'object').map(withBasics) : [] } catch { return [] }   // 2026-11-30: jobs synced before the merge fix lacked cv/cover
 }
 
 // Match each search word against the company and role; accents are optional.

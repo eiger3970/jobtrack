@@ -28,6 +28,14 @@ export function key(a: Application): string {
   return JSON.stringify(Object.keys(a).sort().map(k => [k, (a as any)[k] ?? '']).filter(([, v]) => v !== ''))
 }
 
+// 2026-11-30 owner: after a sync both screens went black - the merge below drops empty fields, so a job lost cv/cover
+// and JobTrack Pro's a.cv.trim() crashed. Every job keeps the basic text fields, empty or not.
+const BASIC = ['company', 'role', 'date', 'status', 'cv', 'cover', 'nextDate', 'notes'] as const
+export function withBasics<T extends Application>(a: T): T {
+  const o = a as any
+  return BASIC.every(k => typeof o[k] === 'string') ? a : { ...a, ...Object.fromEntries(BASIC.map(k => [k, typeof o[k] === 'string' ? o[k] : o[k] == null ? '' : String(o[k])])) }
+}
+
 export interface MergeResult { apps: Application[]; fromPhone: number; fromComputer: number; both: number; removed: number; merged: number; joined: number }
 
 // the entry as it was at the last sync (key() is sorted [field, value] pairs)
@@ -50,7 +58,7 @@ function fieldMerge(base: Record<string, unknown>, p: Application, q: Applicatio
     else return null
   }
   for (const k of Object.keys(out)) if (out[k] === '') delete out[k]
-  return { ...(out as unknown as Application), id: p.id }
+  return withBasics({ ...(out as unknown as Application), id: p.id })
 }
 
 export function merge(pc: Application[], pcBase: Base, phone: Application[], phoneBase: Base): MergeResult {
