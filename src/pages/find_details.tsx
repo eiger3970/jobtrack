@@ -84,6 +84,12 @@ function DevIc({ seg }: { seg: string }) {
     <path d={pc ? 'M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z' : 'M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z'} />
   </svg>
 }
+// 2026-12-01 owner: svg bookmarks icon after "No History result?" - the star that marks a bookmark in Firefox
+const BmIc = () => <svg className="fd-dev-ic fd-star-ic" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" /></svg>
+// 2026-12-01 owner: magnifying glass image right after "search icon" (History step 2)
+const SearchIc = () => <svg className="fd-search-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l3.5 3.5" /></svg>   // 2026-12-01 owner: shorter handle
+// 2026-12-01 owner: Firefox History clock left of "History", hands on 4 o'clock
+const ClockIc = () => <svg className="fd-clock-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 12V6.5M12 12l3.9 2.25" /></svg>
 // 2026-11-30 owner: "the ellipse needs to flow 1 dot, 2 dots, 3 dots and repeat, whilst working"
 function Working({ text }: { text: string }) {
   return <>{text.replace(/(\.\.\.|…)\s*$/, '')}<span className="fd-ell" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></>
@@ -103,7 +109,7 @@ function Segs({ id, text, map, versionBtn }: { id: string; text: string; map?: R
     const linkDone = isLink && dimmed(i)
     const sep = i > 0 ? <span className={dimmed(i - 1) ? 'fd-done' : undefined}>{' -> '}</span> : null
     if (isLink) return <span key={i}>{sep}<span className={linkDone ? 'fd-done' : undefined}>{versionBtn!(seg)}</span></span>
-    return <span key={i}>{sep}<span className={'fd-seg' + (done.includes(sid) ? ' fd-done' : '')} data-sid={sid} role="button" tabIndex={0} aria-pressed={done.includes(sid)}><DevIc seg={seg} />{map ? flow(seg, map) : seg}</span></span>
+    return <span key={i}>{sep}<span className={'fd-seg' + (done.includes(sid) ? ' fd-done' : '')} data-sid={sid} role="button" tabIndex={0} aria-pressed={done.includes(sid)}><DevIc seg={seg} />{seg === 'History' && <ClockIc />}{map ? flow(seg, map) : seg}{/^search icon$/.test(seg) && <SearchIc />}</span></span>
   })}</>
 }
 
@@ -162,7 +168,7 @@ function HandSteps({ id, t, company, onCopied, onStep, paste }: { id: string; t:
   const key = 'jt-hand-' + id
   const [done, setDone] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } })
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(done)) } catch { /* private mode */ } }, [done, key])
-  const keys = ['fd.hand2', 'fd.hand3', 'fd.hand4']
+  const keys = ['fd.hand2', 'fd.hand3', 'fd.hand4']   // 2026-12-01 owner: step 4 = the Paste link button alone, no "JobTrack -> tap" (still counted as not done, so the button keeps its pulse at step 4)
   const ids = (k: string) => t(k).split(/\s*->\s*/).map((_, i) => k + ':' + i)
   const complete = (k: string) => ids(k).every(x => done.includes(x))
   const next = !done.includes('h1') ? 1 : keys.findIndex(k => !complete(k)) + 2   // 1 = copy, 2-4 = steps, 1 (findIndex -1 + 2) = all done
@@ -180,7 +186,7 @@ function HandSteps({ id, t, company, onCopied, onStep, paste }: { id: string; t:
     <ol ref={box} className="fd-flow fd-phone-steps fd-guide fd-segbox" onClick={e => { tap(e.target) }} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && tap(e.target)) e.preventDefault() }}>
       {/* 2026-11-20 owner: a dimmed button looks switched off - the copy button stays bright (it can be tapped again), a tick says it was done */}
       <li><CopyBtn text={company} label={t('fd.copyCompany')} t={t} glow={!allDone && next === 1} onCopied={() => { onCopied(); setDone(d => d.includes('h1') ? d : [...d, 'h1']) }} />{/* 2026-11-21 owner: the tick beside the button confused (Copied + tick, then Copy company name + tick) - the button's 2 s 'Copied' is the only sign */}</li>
-      {keys.map(k => <li key={k}><Segs id={k} text={t(k)} />{k === 'fd.hand4' && paste}{k === 'fd.hand2' && <><br /><span className="fd-side"><Segs id="ph2b" text={t('fd.ph2b')} /></span><br /><span className="fd-side"><Segs id="phbm" text={t('fd.handBm')} /></span></>}</li>)}   {/* 2026-11-18 owner: the Bookmarks line from the old Text guide, under step 2 */}
+      {keys.map(k => <li key={k}>{k === 'fd.hand4' && paste ? paste : <Segs id={k} text={t(k)} />}{k === 'fd.hand2' && <><br /><span className="fd-side"><Segs id="ph2b" text={t('fd.ph2b')} map={{ bm: <BmIc /> }} /></span></>}</li>)}   {/* 2026-11-18 owner: the Bookmarks line from the old Text guide, under step 2. 2026-12-01 owner: only the ph2b line stays, with the star; handBm line removed */}
     </ol>
   </DoneCtx.Provider>
 }
@@ -874,7 +880,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
   }
   // 2026-11-30 owner: "4 JobTrack -> tap (actual button here)" - the Paste link button sits inside step 4, like Copy company name in step 1
   const pasteBtn = (set: (v: string) => void, inline = false) => <button type="button" className={'btn btn-glow fd-btn fd-paste-go' + (inline ? ' fd-inline-btn' : '') + (handStep === 4 && !pasted ? ' jt-guidance-glow' : '')} onClick={() => pasteGo(set, document.querySelector<HTMLTextAreaElement>('textarea.fd-hand-box'))}>
-      {pasted ? <><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '.4rem' }}><path d="M20 6 9 17l-5-5" /></svg>{t('fd.pasted')}</> : t('fd.pasteBtn')}</button>
+      {pasted ? <><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '.4rem' }}><path d="M20 6 9 17l-5-5" /></svg>{t('fd.pasted')}</> : t(inline ? 'fd.pasteHistBtn' : 'fd.pasteBtn')}</button>
   const pasteBox = (val: string, set: (v: string) => void, inStep = false) => { const phone = mobile || isApp(); return <>
     {phone && !inStep && !val.trim() && pasteBtn(set)}
     <textarea style={phone && canRead && !showBox && !val.trim() ? { display: 'none' } : undefined} className={'jr-ad fd-hand-box' + (handStep === 4 && !val.trim() && !canRead ? ' jt-guidance-glow' : '')} rows={2} onFocus={x => { const el = x.currentTarget; setTimeout(() => slowScroll(el, 'center'), 400) }} placeholder={t('fd.pasteHere')} value={val} onChange={x => set(x.target.value)}
@@ -1092,7 +1098,7 @@ export default function FindDetails({ a, e, live, allApps, onUpdate, t, required
                   {/* 2026-11-18 owner: the on-screen steps 1-4 replace the Text guide; Images and Video sit between the heading and step 1 */}
                   <div className="fd-hand">{/* 2026-11-21 owner: 'Search Firefox History by hand:' line removed */}
                     <GuideRow t={t} title={t('fd.linkH')} group="phone" noText />
-                    <HandSteps id={String(a.id)} t={t} company={histName(a.company)} onCopied={() => setCoCopied(true)} onStep={setHandStep} paste={!ad.trim() ? pasteBtn(setAd, true) : null} />
+                    <HandSteps id={String(a.id)} t={t} company={histName(a.company)} onCopied={() => setCoCopied(true)} onStep={setHandStep} paste={pasteBtn(setAd, true)} />   {/* 2026-12-01 owner: step 4 = the button alone, also after a typed paste (no bare "JobTrack -> tap") */}
                   </div></>
                   /* 2026-11-20 owner: desktop showed only a Text button while the phone shows numbered steps - the install steps are on screen as 1. 2. 3. like the phone, Images and Video above them */
                   : <div className="fd-hand"><b>{t('fd.instH')}</b>
