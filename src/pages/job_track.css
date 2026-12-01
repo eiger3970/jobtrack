@@ -1515,6 +1515,7 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jts-qr-wrap .jts-qr { width: 100%; height: 100%; margin: 0; border-radius: 0; }
 .jts-qr-line { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 0 0 .6rem; font-size: min(1.1rem, 4.4cqw); font-weight: 700; }
 .jts-app-line { margin: 0 0 .6rem; text-align: center; font-size: .9rem; color: #f5a524; }
+.jts-both { margin: -.4rem 0 .7rem; text-align: center; font-size: .95rem; color: #f0eeff; }   /* 2026-12-01 owner: sync goes both ways, said under the picture */
 .jts-clear-wait svg { vertical-align: -0.2em; margin-right: .4rem; }
 .jts-private { margin-top: 1.8rem; }
 .jts-private-link { display: inline-flex; align-items: center; gap: .5rem; color: #f0eeff; text-decoration: none; }
