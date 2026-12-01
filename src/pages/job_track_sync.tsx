@@ -57,8 +57,9 @@ function Done({ r, L }: { r: MergeResult; L: Tx }) {
       <div className="jts-xfer" role="img" aria-label={`${L('Sent from the computer to the phone', 'Vom Computer an das Telefon gesendet', "Envoyé de l'ordinateur au téléphone")}: ${r.fromComputer}. ${L('Sent from the phone to the computer', 'Vom Telefon an den Computer gesendet', "Envoyé du téléphone à l'ordinateur")}: ${r.fromPhone}`}>
         <span className="jts-xfer-dev jts-xfer-pc"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg></span>
         <span className="jts-xfer-arrows">
-          <span className={`jts-xfer-row${r.fromPhone ? '' : ' jts-xfer-zero'}`}><b>{r.fromPhone}</b><svg viewBox="0 0 48 12" width="64" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 6h42M38 1l6 5-6 5" /></svg></span>
+          {/* 2026-12-02 owner: computer -> phone row on top, phone -> computer on the bottom */}
           <span className={`jts-xfer-row${r.fromComputer ? '' : ' jts-xfer-zero'}`}><svg viewBox="0 0 48 12" width="64" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M46 6H4M10 1L4 6l6 5" /></svg><b>{r.fromComputer}</b></span>
+          <span className={`jts-xfer-row${r.fromPhone ? '' : ' jts-xfer-zero'}`}><b>{r.fromPhone}</b><svg viewBox="0 0 48 12" width="64" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 6h42M38 1l6 5-6 5" /></svg></span>
         </span>
         <span className="jts-xfer-dev jts-xfer-phone"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg></span>
       </div>
