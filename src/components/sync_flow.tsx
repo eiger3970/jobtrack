@@ -37,8 +37,10 @@ function LockedList({ x, y, small = false }: { x: number; y: number; small?: boo
   )
 }
 
-export default function SyncFlow({ variant, label, lockTip, onLock, lockExpanded, className = 'trx-flow' }: {
-  variant: 'direct' | 'relay'; label: string; lockTip: string; onLock?: () => void; lockExpanded?: boolean; className?: string
+// 2026-11-20 owner: on the security page the picture carries numbered pointers, each matching one security sentence below it
+const MARKS: [number, number][] = [[178, 12], [290, 76], [10, 76], [113, 128], [150, 82]]   // 1 server, 2 phone (right since 2026-12-01), 3 computer (left), 4 files, 5 key
+export default function SyncFlow({ variant, label, lockTip, onLock, lockExpanded, className = 'trx-flow', numbered = false }: {
+  variant: 'direct' | 'relay'; label: string; lockTip: string; onLock?: () => void; lockExpanded?: boolean; className?: string; numbered?: boolean
 }) {
   return (
     <svg className={className} viewBox="0 0 300 136" role="group" aria-label={label}>
@@ -65,8 +67,9 @@ export default function SyncFlow({ variant, label, lockTip, onLock, lockExpanded
         <LockedList x={212} y={44} small />
         <SealLock x={224} y={58} />
       </>)}
-      <svg x="16" y="80" width="40" height="40" viewBox="0 0 24 24"><path fill="#00ff41" d={PHONE_D} /></svg>
-      <svg x="244" y="80" width="40" height="40" viewBox="0 0 24 24"><path fill="#4488ff" d={PC_D} /></svg>
+      {/* 2026-12-01 owner: computer left, phone right on every sync picture */}
+      <svg x="11.03" y="80" width="40" height="40" viewBox="0 0 24 24"><path fill="#4488ff" d={PC_D} /></svg>
+      <svg x="238.97" y="80" width="40" height="40" viewBox="0 0 24 24"><path fill="#00ff41" d={PHONE_D} /></svg>
       <path d="M47.7 104H247.3" stroke="#00ff41" strokeWidth="3" strokeDasharray={variant === 'relay' ? '2 6' : undefined} strokeLinecap="round" />
       <g className="trx-flow-lock" role="button" tabIndex={0} aria-expanded={lockExpanded} aria-label={lockTip}
         onClick={onLock} onKeyDown={e => { if (onLock && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onLock() } }}>
@@ -87,6 +90,7 @@ export default function SyncFlow({ variant, label, lockTip, onLock, lockExpanded
       {/* /transfer only: the files go straight along the bottom line, locked. JobTrack's list
           never goes direct - there the line only means "these two share the key". */}
       {variant === 'direct' && <><LockedList x={90} y={90} /><LockedList x={186} y={90} /></>}
+      {numbered && MARKS.map(([x, y], i) => <g key={i} aria-hidden="true"><circle cx={x} cy={y} r="7.5" fill="#ffb000" stroke="#03020a" strokeWidth="1.5" /><text x={x} y={y + 3.6} textAnchor="middle" fontSize="10" fontWeight="800" fill="#03020a" fontFamily="system-ui, sans-serif">{i + 1}</text></g>)}
     </svg>
   )
 }
