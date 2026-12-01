@@ -14,7 +14,7 @@ let run = 0
 // 2026-11-30 owner: after Paste link, other glides (the open search's header) cut in - while locked, only a forced glide runs
 let lockedUntil = 0
 export function lockScroll(ms: number) { lockedUntil = Date.now() + ms }
-export function slowScroll(el: Element | null | undefined, block: 'start' | 'center' | 'nearest' = 'start', force = false) {
+export function slowScroll(el: Element | null | undefined, block: 'start' | 'center' | 'nearest' = 'start', force = false, ms = SLOW_MS) {
   if (!el) return
   if (!force && Date.now() < lockedUntil) return
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { el.scrollIntoView({ block }); return }
@@ -40,7 +40,7 @@ export function slowScroll(el: Element | null | undefined, block: 'start' | 'cen
     if (!t0) { t0 = now; last = now; from = box.scrollTop; d = offset() }   // the distance is measured once: re-aiming every frame made it go up, then down fast on the iPhone (2026-11-30 owner)
     if (now - last > 50) t0 += now - last - 16
     last = now
-    const x = Math.min(1, (now - t0) / SLOW_MS)
+    const x = Math.min(1, (now - t0) / ms)
     box.scrollTop = from + d * ease(x)
     if (x < 1) requestAnimationFrame(step)
   }

@@ -4,7 +4,7 @@ import FindDetails, { MissingDetailsKey, MailAppBtns, phoneLike, mailName } from
 import { prefetchQuick, quickResult, onQuickDone, quickHit, quickPatch, quickProgress } from '../lib/ai_find'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { swissDate, type Application, JR_METHOD, jobRoomEntry, jobRoomMissing, looksWrong } from '../lib/orp'
-import { fillPayload, FILL_KEY } from '../lib/jobroom_fill'
+import { fillPayload, FILL_KEY, bookmarklet } from '../lib/jobroom_fill'
 import { rememberSeen, newlyFilled } from '../lib/jr_seen'
 import { useProKey, buyPro } from '../lib/pro'
 import { isApp } from '../lib/platform'
@@ -167,7 +167,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
       let tick: ReturnType<typeof setInterval> | undefined
       const stop = () => { clearInterval(tick); for (const ev of ['wheel', 'touchstart', 'mousedown', 'keydown']) body?.removeEventListener(ev, stop) }
       setTimeout(() => {
-        slowScroll(document.getElementById('jr-step3'), 'start')
+        slowScroll(document.getElementById('jr-step3'), 'start', false, 600)   // 2026-12-02 owner: 3.1 -> 3.3 still slow
         if (!body) return
         for (const ev of ['wheel', 'touchstart', 'mousedown', 'keydown']) body.addEventListener(ev, stop, { once: true })
         let n = 0
@@ -185,7 +185,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
   const wasReady = useRef({ id: a.id, ready: readyForForm })   // same card only: picking another job must not jump to the choice
   useEffect(() => {
     const justFilled = Date.now() - ((window as unknown as { __jrHold?: number }).__jrHold ?? 0) < 15000   // 2026-11-19 owner: after Fill the form copy stays in view to study
-    if (!justFilled && wasReady.current.id === a.id && !wasReady.current.ready && readyForForm && !cleanupOnly && (mobile ? tappedIn32.current : !fillReady)) setTimeout(() => slowScroll((mobile ? document.getElementById('jr-step3') : document.querySelector('.orp-entry-choice')), 'start'), 150)   // phone: no choice, the next step is 3.3 itself
+    if (!justFilled && wasReady.current.id === a.id && !wasReady.current.ready && readyForForm && !cleanupOnly && (mobile ? tappedIn32.current : !fillReady)) setTimeout(() => slowScroll((mobile ? document.getElementById('jr-step3') : document.querySelector('.orp-entry-choice')), 'start', false, 600), 150)   // phone: no choice, the next step is 3.3 itself
     wasReady.current = { id: a.id, ready: readyForForm }
   }, [readyForForm, a.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const hasGap = (r: Application) => !r.jobroomDone && jobRoomMissing(jobRoomEntry(r)).length > 0   // red squares only, so the count matches what the user sees
@@ -261,8 +261,8 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
     KEEP = { id: rows[n].id, picked: true }
     tappedIn32.current = false; setI(n); setPicked(true); setVisited(false); setFolded(completeAt(n)); setS32Seen(false)
     // no gaps: the next action is the Auto/Manual choice or 3.3, so go there; otherwise 3.2
-    if (completeAt(n) && !rows[n].jobroomDone) setTimeout(() => slowScroll((document.querySelector('.orp-entry-choice') || document.getElementById('jr-step3') || document.getElementById('jr-step2')), 'start'), 200)
-    else requestAnimationFrame(() => slowScroll(document.getElementById('jr-step2'), 'start'))
+    if (completeAt(n) && !rows[n].jobroomDone) setTimeout(() => slowScroll((document.querySelector('.orp-entry-choice') || document.getElementById('jr-step3') || document.getElementById('jr-step2')), 'start', false, 600), 200)
+    else requestAnimationFrame(() => slowScroll(document.getElementById('jr-step2'), 'start', false, 600))
   }
   // 2026-11-03 owner: coming back from Job-Room must not change the view - no fold, no scroll
 
@@ -272,16 +272,19 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
     setPicked(false); setVisited(false)
     KEEP = null
     onUpdate(a.id, { jobroomDone: new Date().toISOString().slice(0, 10) })
+    try { localStorage.removeItem('kworld_jobtrack_fill_handed') } catch { /* private mode */ }   // 2026-12-02: the next job may be filled now
     const next = rows.findIndex((r, n) => n > idx && !r.jobroomDone)
     setI(next >= 0 ? next : idx)
     setFolded(completeAt(next >= 0 ? next : idx))
+    // 2026-12-02 owner: after Entered, back up to 3.1 so the next amber job is the next tap (staying at 3.3 looked like the same job again)
+    setTimeout(() => slowScroll(document.getElementById('jr-step1'), 'start', true, 600), 200)
   }
 
   return (
     <div className="jr">
       {/* 2026-10-14 owner: 3 steps in the order you do them - 1 pick here, 2 fill gaps here, 3 Job-Room */}
       <div className="jr-head">
-      <p className="jr-step"><b className="jts-num">{mobile ? '1.1.' : cleanupOnly ? '1.' : '3.1.'}</b> <b>{t(mobile ? 'jr.phoneChoose' : 'jr.here')}</b></p>
+      <p id="jr-step1" className="jr-step"><b className="jts-num">{mobile ? '1.1.' : cleanupOnly ? '1.' : '3.1.'}</b> <b>{t(mobile ? 'jr.phoneChoose' : 'jr.here')}</b></p>
       </div>
       {/* 2026-11-19 owner: "the code should take care of most of it" - a device that has not synced today says so; one tap opens sync */}
       {!syncedToday && <button type="button" className="jr-syncnote jt-guidance-glow" onClick={() => window.dispatchEvent(new Event('jt-open-sync'))}>{t('jr.syncFirst')}</button>}
@@ -360,7 +363,8 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
         {!isApp() && <a target="_blank" rel="noopener noreferrer" href={'/contact?help=1&msg=' + encodeURIComponent("Job-Room's ENTER form has changed. Field: ")}>{t('jr.formTell')}</a>}</p>}
       </div>
       {!cleanupOnly && readyForForm && fillChoice}
-      {!cleanupOnly && readyForForm && fillReady && (mobile || manual ? <p id="jr-step3" className={'jr-step' + (glow33 ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">{mobile ? '1.3.' : '3.3.'}</b> <a className={'jr-link' + (glow33 ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={() => { setVisited(true); if (KEEP) KEEP.visited = true }}><b>Job-Room</b></a>{glow33 && <small className="jr-newtab"> {t('jr.newTab')}</small>}<b>:</b> {(() => { const [pre, post = ''] = t('jr.flowCopy').split('{month}'); const eb = t('jr.enteredBtn'); const k = post.indexOf(eb); return <>{pre}<b className="jr-month">{monthLabel}</b>{k < 0 ? post : <>{post.slice(0, k)}<b className="jr-bmname">{eb}</b>{post.slice(k + eb.length)}</>}</> })()}</p> : <>
+      {!cleanupOnly && readyForForm && fillReady && mobile && !manual && !isApp() && <PhoneFill monthLabel={monthLabel} glow={glow33} onVisit={() => { setVisited(true); if (KEEP) KEEP.visited = true }} />}
+      {!cleanupOnly && readyForForm && fillReady && (mobile || manual ? (mobile && !manual && !isApp()) ? null : <p id="jr-step3" className={'jr-step' + (glow33 ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">{mobile ? '1.3.' : '3.3.'}</b> <a className={'jr-link' + (glow33 ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={() => { setVisited(true); if (KEEP) KEEP.visited = true }}><b>Job-Room</b></a>{glow33 && <small className="jr-newtab"> {t('jr.newTab')}</small>}<b>:</b> {(() => { const [pre, post = ''] = t('jr.flowCopy').split('{month}'); const eb = t('jr.enteredBtn'); const k = post.indexOf(eb); return <>{pre}<b className="jr-month">{monthLabel}</b>{k < 0 ? post : <>{post.slice(0, k)}<b className="jr-bmname">{eb}</b>{post.slice(k + eb.length)}</>}</> })()}</p> : <>
       <p id="jr-step3" className={'jr-step' + (glow33 ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">3.3.</b> <a className={'jr-link' + (glow33 ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={() => { setVisited(true); if (KEEP) KEEP.visited = true }}><b>Job-Room</b></a>{glow33 && <small className="jr-newtab"> {t('jr.newTab')}</small>}<b> ({t('jr.autoFill')}):</b> {t('jr.flow1').split('{month}')[0]}<b className="jr-month">{monthLabel}</b>{(t('jr.flow1').split('{month}')[1] ?? '').split('Job-Room fill')[0]}<b className="jr-bmname">Job-Room fill</b>{(() => { const tail = (t('jr.flow1').split('{month}')[1] ?? '').split('Job-Room fill')[1] ?? ''; const eb = t('jr.enteredBtn'); const k = tail.indexOf(eb); return k < 0 ? tail : <>{tail.slice(0, k)}<b className="jr-bmname">{eb}</b>{tail.slice(k + eb.length)}</> })()}
         {!pro && <><br /><span className="jr-trial">{t('jr.trial')} <button type="button" className="btn-secondary jr-bm-back" onClick={() => buyPro({ scope: PRO_SCOPE, amount: PRO_USD, title: 'JobTrack Pro', subtitle: t('jr.proSub') })}>{t('jr.proBtn')}</button></span></>}
         {/* 2026-10-14 owner: the bookmark step must stay findable */}
@@ -369,9 +373,10 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
 
       <div className="jr-nav">
         <button type="button" className="btn-secondary" disabled={idx === 0} onClick={() => chooseJob(idx - 1)}>{t('jr.back')}</button>
-        {!cleanupOnly && readyForForm && fillReady && (a.jobroomDone
+        {/* 2026-12-02 owner: square 6 marked by mistake and no way back - Not entered yet shows on every green square, not only once the form step is ready */}
+        {!cleanupOnly && (a.jobroomDone
           ? <button type="button" className="btn-secondary" onClick={() => onUpdate(a.id, { jobroomDone: undefined })}>{t('jr.undo')}</button>
-          : <>
+          : readyForForm && fillReady && <>
               <button type="button" className={(visited && !incompleteNow ? 'btn btn-glow jt-guidance-glow' : 'btn-secondary') + ' jr-entered'} onClick={entered}>{ICON_CHECK}{t('jr.enteredBtn')}</button>
             </>)}
         {enteringForm
@@ -392,4 +397,26 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
 
     </div>
   )
+}
+
+// 2026-12-02 owner: "phone filling in is a lot of copy, switch tab, paste... build a phone version of the fill".
+// The same Job-Room fill bookmark runs in Safari / Chrome on the phone; it is set up by pasting its code into a bookmark.
+// UI labels below are written from iOS Safari as of 12.2026 - check them on the owner's phone (feedback: labels from real screens).
+function PhoneFill({ monthLabel, glow, onVisit }: { monthLabel: string; glow: boolean; onVisit: () => void }) {
+  const [used] = useState(() => { try { return !!localStorage.getItem('kworld_jobtrack_fill_used') } catch { return false } })
+  const [copied, setCopied] = useState(false)
+  const copy = () => { void navigator.clipboard?.writeText(bookmarklet(window.location.origin)).then(() => setCopied(true)).catch(() => {}) }
+  return <>
+    <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <a className={'jr-link' + (glow ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={onVisit}><b>Job-Room</b></a><b>:</b> eServices RAV -&gt; tap Efforts to find work -&gt; Nachweis der persönlichen Arbeitsbemühungen -&gt; tap <b className="jr-month">{monthLabel}</b> -&gt; tap +Enter -&gt; tap Bookmarks (open book icon) -&gt; tap <b className="jr-bmname">Job-Room fill</b> -&gt; tap OK -&gt; check the form -&gt; tap Save (red, bottom right) -&gt; more jobs to enter: tap Weitere erfassen -&gt; back here (JobTrack): tap <b className="jr-bmname">Entered in Job-Room</b></p>
+    {/* 2026-12-02 owner tested on Firefox (iPhone): its bookmarks don't run code the way Safari's do - send them to Safari, no guessed Firefox path */}
+    {/FxiOS|CriOS|EdgiOS/.test(navigator.userAgent) && <p className="jr-step" style={{ color: '#ffb000' }}>One-tap fill works in Safari only on the iPhone: open kworld.space/jobtrack in Safari. Then tap Sync on your computer and scan the QR with Safari to bring your jobs over.</p>}
+    <details className="fd-fold jr-phonefill" open={!used}>
+      <summary>Set up Job-Room fill on this phone (once)</summary>
+      <ol className="jr-phonefill-steps">
+        <li>Here: <button type="button" className={copied ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={copy}>{copied ? 'Copied' : 'Copy the fill code'}</button></li>
+        <li>Safari: tap Share (square with arrow) -&gt; tap Add Bookmark -&gt; type <b>Job-Room fill</b> -&gt; tap Save.</li>
+        <li>Safari: tap Bookmarks (open book icon) -&gt; tap Edit -&gt; tap <b>Job-Room fill</b> -&gt; tap the address line -&gt; tap the (x) to clear it -&gt; tap and hold -&gt; tap Paste -&gt; tap Done.</li>
+      </ol>
+    </details>
+  </>
 }

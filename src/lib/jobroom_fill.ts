@@ -121,11 +121,11 @@ export function fillJobRoom(d: FillPayload): Promise<string[]> {
 export const FILL_KEY = 'kworld_jobtrack_fill_next'
 export function bookmarklet(origin: string): string {
   const body = `(async()=>{const fill=${fillJobRoom.toString()};
-const done=async d=>{const m=await fill(d);alert(m.length?'JobTrack filled the form.\\n\\n1. Check the amber fields: '+m.join(', ')+'.\\n2. Tap Save.\\n3. Back in JobTrack, tap Entered in Job-Room.':'JobTrack filled the form.\\n\\n1. Check the details look right.\\n2. Tap Save.\\n3. Back in JobTrack, tap Entered in Job-Room.')};
+const done=async d=>{const m=await fill(d);alert(m.length?'JobTrack filled the form.\\n\\n1. Check the amber fields: '+m.join(', ')+'.\\n2. Tap Save.\\n3. Back in JobTrack, tap Entered in Job-Room.':'JobTrack filled the form.\\n\\n1. Check the details look right.\\n2. Tap Save.\\n3. Back in JobTrack, tap Entered in Job-Room.');const sv=[...document.querySelectorAll('button')].filter(b=>/^\\s*(Save|Speichern|Enregistrer|Salva)\\s*$/i.test(b.textContent||'')).pop();if(sv)sv.scrollIntoView({behavior:'smooth',block:'center'});else scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})};
 let got=false;const on=e=>{if(e.origin!=='${origin}'||!e.data||!e.data.jobtrack||got)return;got=true;removeEventListener('message',on);done(e.data)};
 addEventListener('message',on);
 const w=open('${origin}/jobtrack_fill.html','jobtrackfill','width=360,height=200');
-setTimeout(async()=>{if(got)return;removeEventListener('message',on);try{w&&w.close()}catch(e){}
+setTimeout(async()=>{if(got)return;if(w&&!w.closed)return;removeEventListener('message',on);try{w&&w.close()}catch(e){}
 let t='';try{t=await navigator.clipboard.readText()}catch(e){}
 if(!t||t.indexOf('"jobtrack"')<0)t=prompt('JobTrack: open JobTrack in another tab with the card showing, then try again - or paste a copied entry here (Ctrl+V)')||'';
 if(t.indexOf('"jobtrack"')<0)return;done(JSON.parse(t))},5000)})()`
