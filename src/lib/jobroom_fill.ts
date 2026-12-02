@@ -32,7 +32,7 @@ export function fillPayload(a: Application): FillPayload {
 export function fillJobRoom(d: FillPayload): Promise<string[]> {
   const missed: string[] = []
   const q = (part: string) => document.querySelector<HTMLInputElement>(`[id*="${part}"]`)
-  const mark = (el: Element | null, name: string) => { missed.push(name); if (el) (el as HTMLElement).style.outline = '3px solid #ffb000' }
+  const mark = (el: Element | null, name: string) => { missed.push(name); if (el) { (el as HTMLElement).style.outline = '3px solid #ffb000'; (el as HTMLElement).setAttribute('data-jt-miss', '1') } }
   const type = (part: string, v: string, name: string) => {
     if (!v) return
     const el = q(part)
@@ -93,7 +93,20 @@ export function fillJobRoom(d: FillPayload): Promise<string[]> {
   // Postal code / City is a lookup: type the postal code WITHOUT leaving the field (leaving
   // closed the suggestion list - owner's test 2026-10-14: "1820" left red), wait for the
   // list, click the matching city. No list in time -> cursor left in the field to pick by hand.
-  return new Promise(resolve => {
+  // 2026-12-02 owner (job 23): Absage needs an Absagegrund before Save. JobTrack has no reason stored, so the
+  // person picks it: mark the field amber, it goes in the 'Fix' list, and the app scrolls to it.
+  const absage = () => {
+    if (d.result !== 'REJECTED') return
+    const lab = [...document.querySelectorAll<HTMLElement>('label, legend, span, div')]
+      .find(l => l.children.length === 0 && /^\s*(Absagegrund|Motif (du|de) refus|Reason for rejection|Motivo de?l? rifiuto)\s*\*?\s*$/i.test(l.textContent || ''))
+    if (!lab) return
+    const box = (lab as HTMLLabelElement).htmlFor ? document.getElementById((lab as HTMLLabelElement).htmlFor) : null
+    const ctl = box || lab.parentElement?.querySelector('select, ng-select, input, textarea') || lab.parentElement
+    const v = ctl instanceof HTMLSelectElement || ctl instanceof HTMLInputElement ? ctl.value : (ctl?.textContent || '').replace(lab.textContent || '', '').trim()
+    if (!v || /bitte|choose|select|wählen|choisir/i.test(v)) mark(ctl?.closest('.form-group, div') || ctl || lab, 'Absagegrund')
+  }
+  return new Promise<string[]>(res => {
+    const resolve = (m: string[]) => setTimeout(() => { absage(); res(m) }, 300)
     const city = q('postal-code')
     if (!city || !(d.postal || d.city)) { resolve(missed); return }
     city.focus()
