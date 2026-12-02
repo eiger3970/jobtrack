@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { inAppFill } from '../lib/jr_inapp'
 import { type Application, inRange, monthRange, swissDate, jobRoomEntry, jobRoomMissing } from '../lib/orp'
 import { buildOrpPdf, type OrpProfile } from '../lib/orp_pdf'
 import JobRoomHelper, { resetJobRoomSelection } from './job_room_helper'
@@ -336,7 +337,8 @@ export default function OrpPanel({ apps, t, onClose, onUpdate, initialCleanup = 
           </details>}
           {country !== 'CH' && !cleanup ? <OrpAu rows={rows} t={t} onUpdate={onUpdate} country={country} /> : <>
           {!cleanup && rows.length === 0 && <p className="orp-hint">{t(mobile ? 'orp.workHintPhone' : 'orp.workHint')}</p>}
-          <JobRoomHelper fillChoice={fillChoice} fillNext={fillNext} fillReady={mobile || fillReady} key={cleanup ? 'cleanup' : `${mode}-${month}`} allApps={apps} rows={rows} monthLabel={jobRoomMonth} onUpdate={onUpdate} t={t} cleanupOnly={cleanup} mobile={mobile} manual={entryMode !== 'autofill' || !(() => { try { return localStorage.getItem(BM_DONE_KEY) === '1' } catch { return false } })()} onSetup={mobile || entryMode === 'manual' ? undefined : () => setStep('setup')} />
+          {/* 2026-12-02 owner: the app showed the copy-each-field steps - the app has no bookmark, its own Fill in Job-Room button is the main way, copy steps only when Manual is chosen */}
+          <JobRoomHelper fillChoice={fillChoice} fillNext={fillNext} fillReady={mobile || fillReady} key={cleanup ? 'cleanup' : `${mode}-${month}`} allApps={apps} rows={rows} monthLabel={jobRoomMonth} onUpdate={onUpdate} t={t} cleanupOnly={cleanup} mobile={mobile} manual={entryMode !== 'autofill' || (!(isApp() && inAppFill) && !(() => { try { return localStorage.getItem(BM_DONE_KEY) === '1' } catch { return false } })())} onSetup={mobile || entryMode === 'manual' ? undefined : () => setStep('setup')} />
           {!cleanup && rows.length === 0 && <button type="button" className="btn-secondary" onClick={() => setCleanup(true)}>{t('cleanup.allButton')}</button>}
           </>}
 
