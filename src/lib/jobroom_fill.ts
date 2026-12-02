@@ -127,7 +127,7 @@ addEventListener('message',on);
 const w=open('${origin}/jobtrack_fill.html','jobtrackfill','width=360,height=200');
 setTimeout(async()=>{if(got)return;if(w&&!w.closed)return;removeEventListener('message',on);try{w&&w.close()}catch(e){}
 let t='';try{t=await navigator.clipboard.readText()}catch(e){}
-if(!t||t.indexOf('"jobtrack"')<0)t=prompt('JobTrack: open JobTrack in another tab with the card showing, then try again - or paste a copied entry here (Ctrl+V)')||'';
+if(!t||t.indexOf('"jobtrack"')<0)t=prompt('JobTrack: paste here ↓')||'';
 if(t.indexOf('"jobtrack"')<0)return;done(JSON.parse(t))},5000)})()`
   return 'javascript:void(' + encodeURIComponent(body.replace(/\n/g, '')) + ')'
 }
