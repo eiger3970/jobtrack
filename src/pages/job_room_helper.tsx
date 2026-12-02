@@ -440,7 +440,7 @@ function AppFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; m
     let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ }
     if (!d) return
     onVisit(); setOpened(true)
-    void openJobRoomFill(JSON.parse(d), { btn: t('jr.app.formBtn'), ok: t('jr.app.ok'), fix: t('jr.app.fix'), noForm: t('jr.app.noForm'), loading: t('jr.app.loading'), slow: t('jr.app.slow'), agovBack: t('jr.app.agovBack') }, () => { /* back in JobTrack */ })
+    void openJobRoomFill(JSON.parse(d), { btn: t('jr.app.formBtn'), ok: t('jr.app.ok'), fix: t('jr.app.fix'), noForm: t('jr.app.noForm'), noFormH: t('jr.app.noFormH'), loading: t('jr.app.loading'), slow: t('jr.app.slow'), agovBack: t('jr.app.agovBack') }, () => { /* back in JobTrack */ })
   }
   return <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <button type="button" className={opened ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={open}>{t('jr.app.btn')}</button>
     <br /><b>{t('jr.app.page')}</b> <SegSteps id="jr13app1" text={monthStep(t('jr.pf.fx1'), monthLabel)} map={m} />
