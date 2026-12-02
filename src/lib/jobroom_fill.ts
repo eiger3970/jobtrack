@@ -120,7 +120,11 @@ export function fillJobRoom(d: FillPayload): Promise<string[]> {
 // that is open in JobTrack and closes itself. Clipboard / paste box only as a fallback.
 export const FILL_KEY = 'kworld_jobtrack_fill_next'
 export function bookmarklet(origin: string): string {
-  const body = `(async()=>{const fill=${fillJobRoom.toString()};
+  // 2026-12-02 owner: users tap the bookmark while still in JobTrack - it checks where it is first
+  const body = `(async()=>{const JR='https://www.job-room.ch/dashboard/job-seeker';
+if(!/(^|\\.)job-room\\.ch$/.test(location.hostname)){alert('Not Job-Room. Opening Job-Room...');const w0=open(JR,'_blank');if(!w0)location.href=JR;return}
+if(!document.querySelector('[id*="company.name"]')){alert('Tap +Enter first, then Job-Room fill.');return}
+const fill=${fillJobRoom.toString()};
 const done=async d=>{const m=await fill(d);alert((m.length?'Filled. Fix '+m.join(', ')+' -> Save.':'Filled. Check -> Save.')+'\\n\\nTHEN JobTrack: tap E̲n̲t̲e̲r̲e̲d̲ ̲i̲n̲ ̲J̲o̲b̲-̲R̲o̲o̲m̲');const sv=[...document.querySelectorAll('button')].filter(b=>/^\\s*(Save|Speichern|Enregistrer|Salva)\\s*$/i.test(b.textContent||'')).pop();if(sv)sv.scrollIntoView({behavior:'smooth',block:'center'});else scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})};
 let got=false;const on=e=>{if(e.origin!=='${origin}'||!e.data||!e.data.jobtrack||got)return;got=true;removeEventListener('message',on);done(e.data)};
 addEventListener('message',on);

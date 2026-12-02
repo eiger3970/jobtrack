@@ -8,6 +8,7 @@ import { fillPayload, FILL_KEY, bookmarklet } from '../lib/jobroom_fill'
 import { rememberSeen, newlyFilled } from '../lib/jr_seen'
 import { useProKey, buyPro } from '../lib/pro'
 import { isApp } from '../lib/platform'
+import { inAppFill, openJobRoomFill } from '../lib/jr_inapp'
 import { PRO_KEY, PRO_USD, PRO_SCOPE } from './job_track_pro'
 import { useWrongJobLinks, jrAdId } from '../lib/jr_check'
 import { lastSyncAt } from './job_track_sync'
@@ -363,8 +364,9 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
         {!isApp() && <a target="_blank" rel="noopener noreferrer" href={'/contact?help=1&msg=' + encodeURIComponent("Job-Room's ENTER form has changed. Field: ")}>{t('jr.formTell')}</a>}</p>}
       </div>
       {!cleanupOnly && readyForForm && fillChoice}
+      {!cleanupOnly && readyForForm && fillReady && !manual && isApp() && inAppFill && <AppFill key={'app' + a.id} t={t} monthLabel={monthLabel} glow={glow33} onVisit={() => { setVisited(true); if (KEEP) KEEP.visited = true }} />}
       {!cleanupOnly && readyForForm && fillReady && mobile && !manual && !isApp() && <PhoneFill key={a.id} t={t} monthLabel={monthLabel} glow={glow33} onVisit={() => { setVisited(true); if (KEEP) KEEP.visited = true }} />}
-      {!cleanupOnly && readyForForm && fillReady && (mobile || manual ? (mobile && !manual && !isApp()) ? null : <p id="jr-step3" className={'jr-step' + (glow33 ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">{mobile ? '1.3.' : '3.3.'}</b> <a className={'jr-link' + (glow33 ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={() => { setVisited(true); if (KEEP) KEEP.visited = true }}><b>Job-Room</b></a>{glow33 && <small className="jr-newtab"> {t('jr.newTab')}</small>}<b>:</b> {(() => { const [pre, post = ''] = t('jr.flowCopy').split('{month}'); const eb = t('jr.enteredBtn'); const k = post.indexOf(eb); return <>{pre}<b className="jr-month">{monthLabel}</b>{k < 0 ? post : <>{post.slice(0, k)}<b className="jr-bmname">{eb}</b>{post.slice(k + eb.length)}</>}</> })()}</p> : <>
+      {!cleanupOnly && readyForForm && fillReady && (mobile || manual ? ((mobile && !manual && !isApp()) || (!manual && isApp() && inAppFill)) ? null : <p id="jr-step3" className={'jr-step' + (glow33 ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">{mobile ? '1.3.' : '3.3.'}</b> <a className={'jr-link' + (glow33 ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={() => { setVisited(true); if (KEEP) KEEP.visited = true }}><b>Job-Room</b></a>{glow33 && <small className="jr-newtab"> {t('jr.newTab')}</small>}<b>:</b> {/* 2026-12-02 owner (app): 1.3 steps tap to dim + strike, same as the phone browser */}<SegSteps id="jr13copy" text={t('jr.flowCopy').replace(t('jr.enteredBtn'), '{entered}')} map={{ month: <b className="jr-month">{monthLabel}</b>, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> }} /></p> : <>
       <p id="jr-step3" className={'jr-step' + (glow33 ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">3.3.</b> <a className={'jr-link' + (glow33 ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={() => { setVisited(true); if (KEEP) KEEP.visited = true }}><b>Job-Room</b></a>{glow33 && <small className="jr-newtab"> {t('jr.newTab')}</small>}<b> ({t('jr.autoFill')}):</b> {t('jr.flow1').split('{month}')[0]}<b className="jr-month">{monthLabel}</b>{(t('jr.flow1').split('{month}')[1] ?? '').split('Job-Room fill')[0]}<b className="jr-bmname">Job-Room fill</b>{(() => { const tail = (t('jr.flow1').split('{month}')[1] ?? '').split('Job-Room fill')[1] ?? ''; const eb = t('jr.enteredBtn'); const k = tail.indexOf(eb); return k < 0 ? tail : <>{tail.slice(0, k)}<b className="jr-bmname">{eb}</b>{tail.slice(k + eb.length)}</> })()}
         {!pro && <><br /><span className="jr-trial">{t('jr.trial')} <button type="button" className="btn-secondary jr-bm-back" onClick={() => buyPro({ scope: PRO_SCOPE, amount: PRO_USD, title: 'JobTrack Pro', subtitle: t('jr.proSub') })}>{t('jr.proBtn')}</button></span></>}
         {/* 2026-10-14 owner: the bookmark step must stay findable */}
@@ -402,6 +404,22 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
 // 2026-12-02 owner: "phone filling in is a lot of copy, switch tab, paste... build a phone version of the fill".
 // The same Job-Room fill bookmark runs in Safari / Chrome on the phone; it is set up by pasting its code into a bookmark.
 // UI labels below are written from iOS Safari as of 12.2026 - check them on the owner's phone (feedback: labels from real screens).
+// 2026-12-02 owner: "the app is supposed to be easiest" - Job-Room opens inside the app, a green JobTrack fill button fills the form
+function AppFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; monthLabel: string; glow: boolean; onVisit: () => void }) {
+  const [opened, setOpened] = useState(false)
+  const m = { month: <b className="jr-month">{monthLabel}</b>, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> }
+  const open = () => {
+    let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ }
+    if (!d) return
+    onVisit(); setOpened(true)
+    void openJobRoomFill(JSON.parse(d), { btn: 'JobTrack fill', ok: t('jr.app.ok'), fix: t('jr.app.fix') }, () => { /* back in JobTrack */ })
+  }
+  return <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <button type="button" className={opened ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={open}>{t('jr.app.btn')}</button>
+    <br /><b>{t('jr.app.page')}</b> <SegSteps id="jr13app1" text={t('jr.pf.fx1')} map={m} />
+    <br /><b>{t('jr.pf.fxJr')}</b> <SegSteps id="jr13app2" text={t('jr.app.l2')} map={m} />
+    <br /><b>{t('jr.pf.fxJt')}</b> <SegSteps id="jr13app3" text={t('jr.pf.fx4')} map={m} /></p>
+}
+
 function PhoneFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; monthLabel: string; glow: boolean; onVisit: () => void }) {
   // 2026-12-02: DE/FR added - {month}/{fill}/{entered}/{name} become bold parts
   const fmt = (k: string, parts: Record<string, ReactNode>) => t(k).split(/(\{\w+\})/).map((x, i) => { const m = x.match(/^\{(\w+)\}$/); return m && m[1] in parts ? <Fragment key={i}>{parts[m[1]]}</Fragment> : x })
@@ -411,7 +429,8 @@ function PhoneFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string;
   const copy = () => { void navigator.clipboard?.writeText(bookmarklet(window.location.origin)).then(() => setCopied(true)).catch(() => {}) }
   const fx = /FxiOS|CriOS|EdgiOS/.test(navigator.userAgent)
   const [copiedJob, setCopiedJob] = useState(false)
-  const copyJob = () => { let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ } if (d) void navigator.clipboard?.writeText(d).then(() => { setCopiedJob(true); try { localStorage.setItem('kworld_jobtrack_fill_used', new Date().toISOString().slice(0, 10)) } catch { /* private mode */ } }).catch(() => {}) }   // 2026-12-02: the hand-over window never runs in Firefox/Chrome on iPhone, so the first copy counts as set up
+  // 2026-12-02 owner: one tap copies the job AND opens Job-Room, so the user is on Job-Room when the bookmark is tapped
+  const copyJob = () => { let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ } if (d) { onVisit(); window.open('https://www.job-room.ch/dashboard/job-seeker', '_blank', 'noopener') } if (d) void navigator.clipboard?.writeText(d).then(() => { setCopiedJob(true); try { localStorage.setItem('kworld_jobtrack_fill_used', new Date().toISOString().slice(0, 10)) } catch { /* private mode */ } }).catch(() => {}) }   // 2026-12-02: the hand-over window never runs in Firefox/Chrome on iPhone, so the first copy counts as set up
   return <>
     {/* 2026-12-02 owner: on Firefox/Chrome (iPhone) the copy comes first - it sits inside 1.3 and glows, then Job-Room glows */}
     {fx ? <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <button type="button" className={copiedJob ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={copyJob}>{copiedJob ? t('jr.pf.copied') : t('jr.pf.copyJob')}</button> -&gt; <a className={'jr-link' + (copiedJob ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={onVisit}><b>{t('jr.pf.jrPage')}</b></a><b>:</b> <SegSteps id="jr13a" text={t('jr.pf.fx1')} map={{ month: <b className="jr-month">{monthLabel}</b>, fill: fillName, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> }} />{/* 2026-12-02 owner: the 3 dots are the browser's, not Job-Room's - each place on its own line */}<br /><b>{t('jr.pf.fxBrowser')}</b> <SegSteps id="jr13b" text={t('jr.pf.fx2')} map={{ month: <b className="jr-month">{monthLabel}</b>, fill: fillName, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> }} /><br /><b>{t('jr.pf.fxJr')}</b> <SegSteps id="jr13c" text={t('jr.pf.fx3')} map={{ month: <b className="jr-month">{monthLabel}</b>, fill: fillName, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> }} /><br /><b>{t('jr.pf.fxJt')}</b> <SegSteps id="jr13d" text={t('jr.pf.fx4')} map={{ month: <b className="jr-month">{monthLabel}</b>, fill: fillName, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> }} /></p>
