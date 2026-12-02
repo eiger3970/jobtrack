@@ -7,7 +7,7 @@ import { fillJobRoom, type FillPayload } from './jobroom_fill'
 
 export const inAppFill = true
 
-export async function openJobRoomFill(d: FillPayload, msg: { btn: string; ok: string; fix: string; noForm: string; noFormH: string; loading: string; slow: string; agovBack: string }, onClosed: () => void): Promise<void> {
+export async function openJobRoomFill(d: FillPayload, msg: { btn: string; ok: string; fix: string; noForm: string; noFormH: string; loading: string; slow: string; agovTick: string; agovBack: string }, onClosed: () => void): Promise<void> {
   let lastUrl = 'https://www.job-room.ch/'
   const code = `(function(){if(document.getElementById('jt-fill-btn'))return;
 var b=document.createElement('button');b.id='jt-fill-btn';b.type='button';b.textContent=${JSON.stringify(msg.btn)};
@@ -18,11 +18,12 @@ n.style.cssText='position:fixed;left:12px;right:12px;bottom:160px;z-index:214748
 n.textContent=m.length?${JSON.stringify(msg.fix)}.replace('{f}',m.join(', ')):${JSON.stringify(msg.ok)};n.onclick=function(){n.remove()};document.body.appendChild(n);};
 document.body.appendChild(b);})();`
   // 2026-12-02 owner: AGOV login - "Go to AGOV access app" did nothing inside the app (the built-in browser keeps the link
-  // to itself). Links to the AGOV app, or any non-web link, are handed to iOS, which opens the AGOV access app with the request.
-  const hand = `(function(){if(window.__jtHand)return;window.__jtHand=1;var note=function(){if(document.getElementById('jt-agov'))return;var x=[].find.call(document.querySelectorAll('a[href],button'),function(e){return /AGOV access/i.test(e.textContent||'')});if(!x)return;
-var p=document.createElement('div');p.id='jt-agov';p.style.cssText='display:flex;gap:12px;align-items:center;margin:12px 0;padding:12px;background:#03020a;color:#fff;font:500 15px/1.35 -apple-system,sans-serif;border:2px solid #00ff41;border-radius:12px';
-p.innerHTML='<svg width="62" height="96" viewBox="0 0 56 90" fill="none" stroke="#00ff41" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="4" y="2" width="40" height="62" rx="7"/><path d="M24 52V44c0-4 2-6 6-6h8"/><path d="M35 34l4 4-4 4"/><path d="M21 80V61a3 3 0 0 1 6 0v10"/><path d="M27 70a3 3 0 0 1 6 0v3"/><path d="M33 72a3 3 0 0 1 6 0v5c0 6-4 11-10 11h-3c-4 0-6-2-8-5l-5-7a2.5 2.5 0 0 1 4-3l4 3"/></svg><div style="font-weight:700"></div>';
-p.lastChild.textContent=${JSON.stringify(msg.agovBack)};x.insertAdjacentElement('afterend',p)};note();setInterval(note,700);document.addEventListener('click',function(e){
+  // to itself). 2026-12-02 owner: courtesy pre-warning on every AGOV page (fixed at the top, tap to hide) - come back at the
+  // green tick, no OK, and how to swipe back. Links to the AGOV app, or any non-web link, are handed to iOS, which opens the AGOV access app with the request.
+  const hand = `(function(){if(window.__jtHand)return;window.__jtHand=1;var note=function(){if(document.getElementById('jt-agov'))return;var onAgov=/agov|eiam\.admin/i.test(location.hostname);var x=[].find.call(document.querySelectorAll('a[href],button'),function(e){return /AGOV access/i.test(e.textContent||'')});if(!onAgov&&!x)return;
+var p=document.createElement('div');p.id='jt-agov';p.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:2147483646;display:flex;gap:12px;align-items:center;padding:10px 12px;background:#03020a;color:#fff;font:500 15px/1.35 -apple-system,sans-serif;border:2px solid #00ff41;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.5)';
+p.innerHTML='<svg width="44" height="70" viewBox="0 0 56 90" fill="none" stroke="#00ff41" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="4" y="2" width="40" height="62" rx="7"/><path d="M24 52V44c0-4 2-6 6-6h8"/><path d="M35 34l4 4-4 4"/><path d="M21 80V61a3 3 0 0 1 6 0v10"/><path d="M27 70a3 3 0 0 1 6 0v3"/><path d="M33 72a3 3 0 0 1 6 0v5c0 6-4 11-10 11h-3c-4 0-6-2-8-5l-5-7a2.5 2.5 0 0 1 4-3l4 3"/></svg><div><div style="font-weight:700;color:#00ff41"></div><div style="margin-top:4px"></div></div>';
+var d=p.lastChild.children;d[0].textContent=${JSON.stringify(msg.agovTick)};d[1].textContent=${JSON.stringify(msg.agovBack)};p.onclick=function(){p.remove()};(document.body||document.documentElement).appendChild(p)};note();setInterval(note,700);document.addEventListener('click',function(e){
 var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'';
 var ext=!/^https?:/i.test(h)||(/agov/i.test(a.hostname)&&a.hostname!==location.hostname)||/AGOV access/i.test(a.textContent||'');
 if(!ext)return;e.preventDefault();e.stopPropagation();window.mobileApp&&window.mobileApp.postMessage({detail:{open:h}});},true);})();`

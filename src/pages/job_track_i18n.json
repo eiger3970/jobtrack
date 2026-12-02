@@ -794,10 +794,10 @@
       "de": "Verwendeter Lebenslauf (Dateiname oder Notiz, z. B. \"direkt im Formular eingegeben\")",
       "fr": "CV utilisé (nom de fichier ou note, p. ex. \"saisi directement dans le formulaire\")"
     },
-    "field.versionInfo.label": {"en": "CV used, Cover letter used"},
-    "field.versionInfo.1": {"en": "Type any name, eg anna_meier_cv_hotel.pdf"},
-    "field.versionInfo.2": {"en": "Next job: click the box, pick from the list"},
-    "field.versionInfo.3": {"en": "Pro: stats on which CV gets the most replies"},
+    "field.versionInfo.label": {"en": "CV used, Cover letter used", "de": "Verwendeter Lebenslauf, verwendetes Anschreiben", "fr": "CV utilisé, lettre de motivation utilisée"},
+    "field.versionInfo.1": {"en": "Type any name, eg anna_meier_cv_hotel.pdf", "de": "Beliebigen Namen eingeben, z. B. anna_meier_cv_hotel.pdf", "fr": "Tapez un nom, p. ex. anna_meier_cv_hotel.pdf"},
+    "field.versionInfo.2": {"en": "Next job: click the box, pick from the list", "de": "Nächste Stelle: ins Feld klicken, aus der Liste wählen", "fr": "Offre suivante : cliquez dans le champ, choisissez dans la liste"},
+    "field.versionInfo.3": {"en": "Pro: stats on which CV gets the most replies", "de": "Pro: Statistik, welcher Lebenslauf die meisten Antworten bekommt", "fr": "Pro : statistiques sur le CV qui reçoit le plus de réponses"},
     "field.cover": {
       "en": "Cover letter used (filename, or a note e.g. \"typed into website form\")",
       "de": "Verwendetes Anschreiben (Dateiname oder Notiz, z. B. \"direkt im Formular eingegeben\")",
@@ -1785,6 +1785,7 @@
     "jr.app.noForm": {"en": "Tap month of job searches -> tap + Enter -> tap Form autofill", "de": "Monat der Arbeitsbemühungen tippen -> + Erfassen tippen -> Formular automatisch ausfüllen tippen", "fr": "Touchez le mois des recherches -> touchez + Saisir -> touchez Formulaire remplissage auto"},
     "jr.app.loading": {"en": "Loading... the login page can take 20 seconds", "de": "Lädt... die Anmeldeseite kann 20 Sekunden brauchen", "fr": "Chargement... la page de connexion peut prendre 20 secondes"},
     "jr.app.slow": {"en": "Still loading? Tap reload (top). Still white: tap X (top), then Job-Room autofill again.", "de": "Lädt immer noch? Neu laden tippen (oben). Immer noch weiss: X tippen (oben), dann wieder Job-Room automatisch ausfüllen.", "fr": "Toujours en chargement ? Touchez Recharger (en haut). Toujours blanc : touchez X (en haut), puis à nouveau Job-Room remplissage auto."},
+    "jr.app.agovTick": {"en": "Green AGOV tick: come straight back to JobTrack - no need to tap OK", "de": "Grüner AGOV-Haken: direkt zu JobTrack zurück - OK tippen ist nicht nötig", "fr": "Coche verte AGOV \u202f: revenez directement à JobTrack - inutile de toucher OK"},
     "jr.app.agovBack": {"en": "Back to JobTrack: swipe up a little from the bottom centre, then curve right", "de": "Zurück zu JobTrack: von unten Mitte ein wenig nach oben wischen, dann nach rechts", "fr": "Retour à JobTrack : glissez un peu vers le haut depuis le bas au centre, puis vers la droite"},
     "jr.app.noFormH": {"en": "Form is not open yet", "de": "Formular ist noch nicht offen", "fr": "Formulaire pas encore ouvert"},
     "jr.app.fix": {"en": "Filled. Fix {f} -> Save. THEN close (top) -> JobTrack: tap Entered in Job-Room", "de": "Ausgefüllt. {f} korrigieren -> Speichern. DANN schliessen (oben) -> JobTrack: In Job-Room erfasst tippen", "fr": "Rempli. Corrigez {f} -> Enregistrer. PUIS fermez (en haut) -> JobTrack : touchez Saisie dans Job-Room"},
