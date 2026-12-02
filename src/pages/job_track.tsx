@@ -1350,7 +1350,7 @@ export default function JobTrack() {
           {!diag && <div className="hover-info-zone"><div className="jt-ux-local"><label><input type="checkbox" checked={uxRecording} onChange={e => setLocalUXRecording(e.target.checked)} />{t('diag.on')}</label><button ref={hoverDiag} type="button" className="info-btn" aria-label={t('ux.local')} aria-expanded={showDiagInfo} onClick={() => setShowDiagInfo(v => !v)}>i</button></div>
           {showDiagInfo && <p className="jt-ux-info">{t('ux.localInfo')}</p>}</div>}
           {/* 2026-12-02 owner: where is the app version? - build time YYYYMMDDhhmm at the bottom of Settings, same on the website */}
-          <p className="jt-version">JobTrack {__BUILD_STAMP__}</p>
+          <p className="jt-version">{t('settings.version')} {__BUILD_STAMP__}</p>
           <div className="jt-notes-buttons"><button type="button" onClick={() => settingsDialogRef.current?.close()}>{t('close')}</button></div>
         </dialog>
 
