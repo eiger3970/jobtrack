@@ -121,18 +121,20 @@ export function fillJobRoom(d: FillPayload): Promise<string[]> {
 export const FILL_KEY = 'kworld_jobtrack_fill_next'
 export function bookmarklet(origin: string): string {
   // 2026-12-02 owner: users tap the bookmark while still in JobTrack - it checks where it is first.
+  // 2026-12-02 owner: ~20 s pause after the bookmark on the phone - the hand-over window never answers there, so phones skip it (paste box after 0.5 s; owner: reduce the wait)
+  // 2026-12-02 owner: 2 Job-Room tabs - browsers wipe a tab's name on the cross-site AGOV login, so the bookmark names its Job-Room tab again each run
   // Owner test: Firefox (iPhone) holds an alert behind its loading state and the page freezes - messages are drawn on the page instead (say)
   const body = `(async()=>{const say=(h,c=1)=>{let n=document.getElementById('jt-say');if(!n){n=document.createElement('div');n.id='jt-say';document.body.appendChild(n)}n.style.cssText='position:fixed;left:12px;right:12px;top:calc(16px + env(safe-area-inset-top));z-index:2147483647;background:#03020a;color:#fff;font:600 17px/1.4 -apple-system,sans-serif;padding:16px;border:2px solid #ffb000;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.6)';n.style.pointerEvents=c?'auto':'none';n.innerHTML=h+(c?'<div style="margin-top:10px;color:#a0a0b0;font-size:14px">Tap to close</div>':'');n.onclick=()=>n.remove()};const JR='https://www.job-room.ch/dashboard/job-seeker';
 if(!/(^|\\.)job-room\\.ch$/.test(location.hostname)){const w0=open(JR,'jobroom');if(!w0)location.href=JR;else say('Not Job-Room. Opened Job-Room.');return}
-if(!document.querySelector('[id*="company.name"]')){say('First tap <b>the month</b> (JobTrack 1.3 says which), then <b>+ Enter</b>, then Job-Room fill.');return}
+window.name='jobroom';if(!document.querySelector('[id*="company.name"]')){say('First tap <b>the month</b> (JobTrack 1.3 says which), then <b>+ Enter</b>, then Job-Room fill.');return}
 const fill=${fillJobRoom.toString()};
 const done=async d=>{const m=await fill(d);say((m.length?'Filled. Fix '+m.join(', ')+' -> Save.':'Filled. Check -> Save.')+'<br><br><b>THEN JobTrack: tap <u>Entered in Job-Room</u></b>',0);const sv=[...document.querySelectorAll('button')].filter(b=>/^\\s*(Save|Speichern|Enregistrer|Salva)\\s*$/i.test(b.textContent||'')).pop();if(sv)sv.scrollIntoView({behavior:'smooth',block:'center'});else scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})};
 let got=false;const on=e=>{if(e.origin!=='${origin}'||!e.data||!e.data.jobtrack||got)return;got=true;removeEventListener('message',on);done(e.data)};
 addEventListener('message',on);
-const w=open('${origin}/jobtrack_fill.html','jobtrackfill','width=360,height=200');
+const ph=/iPhone|iPad|Android/.test(navigator.userAgent);const w=ph?null:open('${origin}/jobtrack_fill.html','jobtrackfill','width=360,height=200');
 setTimeout(async()=>{if(got)return;if(w&&!w.closed)return;removeEventListener('message',on);try{w&&w.close()}catch(e){}
 let t='';try{t=await navigator.clipboard.readText()}catch(e){}
 if(!t||t.indexOf('"jobtrack"')<0)t=prompt('JobTrack: paste here ↓')||'';
-if(t.indexOf('"jobtrack"')<0)return;done(JSON.parse(t))},5000)})()`
+if(t.indexOf('"jobtrack"')<0)return;done(JSON.parse(t))},ph?500:5000)})()`
   return 'javascript:void(' + encodeURIComponent(body.replace(/\n/g, '')) + ')'
 }
