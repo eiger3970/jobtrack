@@ -2,7 +2,7 @@ import { slowScroll } from '../lib/slow_scroll'
 import FillRate from './fill_rate'
 import FindDetails, { MissingDetailsKey, MailAppBtns, phoneLike, mailName } from './find_details'
 import { prefetchQuick, quickResult, onQuickDone, quickHit, quickPatch, quickProgress } from '../lib/ai_find'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { swissDate, type Application, JR_METHOD, jobRoomEntry, jobRoomMissing, looksWrong } from '../lib/orp'
 import { fillPayload, FILL_KEY, bookmarklet } from '../lib/jobroom_fill'
 import { rememberSeen, newlyFilled } from '../lib/jr_seen'
@@ -363,7 +363,7 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
         {!isApp() && <a target="_blank" rel="noopener noreferrer" href={'/contact?help=1&msg=' + encodeURIComponent("Job-Room's ENTER form has changed. Field: ")}>{t('jr.formTell')}</a>}</p>}
       </div>
       {!cleanupOnly && readyForForm && fillChoice}
-      {!cleanupOnly && readyForForm && fillReady && mobile && !manual && !isApp() && <PhoneFill monthLabel={monthLabel} glow={glow33} onVisit={() => { setVisited(true); if (KEEP) KEEP.visited = true }} />}
+      {!cleanupOnly && readyForForm && fillReady && mobile && !manual && !isApp() && <PhoneFill key={a.id} t={t} monthLabel={monthLabel} glow={glow33} onVisit={() => { setVisited(true); if (KEEP) KEEP.visited = true }} />}
       {!cleanupOnly && readyForForm && fillReady && (mobile || manual ? (mobile && !manual && !isApp()) ? null : <p id="jr-step3" className={'jr-step' + (glow33 ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">{mobile ? '1.3.' : '3.3.'}</b> <a className={'jr-link' + (glow33 ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={() => { setVisited(true); if (KEEP) KEEP.visited = true }}><b>Job-Room</b></a>{glow33 && <small className="jr-newtab"> {t('jr.newTab')}</small>}<b>:</b> {(() => { const [pre, post = ''] = t('jr.flowCopy').split('{month}'); const eb = t('jr.enteredBtn'); const k = post.indexOf(eb); return <>{pre}<b className="jr-month">{monthLabel}</b>{k < 0 ? post : <>{post.slice(0, k)}<b className="jr-bmname">{eb}</b>{post.slice(k + eb.length)}</>}</> })()}</p> : <>
       <p id="jr-step3" className={'jr-step' + (glow33 ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">3.3.</b> <a className={'jr-link' + (glow33 ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={() => { setVisited(true); if (KEEP) KEEP.visited = true }}><b>Job-Room</b></a>{glow33 && <small className="jr-newtab"> {t('jr.newTab')}</small>}<b> ({t('jr.autoFill')}):</b> {t('jr.flow1').split('{month}')[0]}<b className="jr-month">{monthLabel}</b>{(t('jr.flow1').split('{month}')[1] ?? '').split('Job-Room fill')[0]}<b className="jr-bmname">Job-Room fill</b>{(() => { const tail = (t('jr.flow1').split('{month}')[1] ?? '').split('Job-Room fill')[1] ?? ''; const eb = t('jr.enteredBtn'); const k = tail.indexOf(eb); return k < 0 ? tail : <>{tail.slice(0, k)}<b className="jr-bmname">{eb}</b>{tail.slice(k + eb.length)}</> })()}
         {!pro && <><br /><span className="jr-trial">{t('jr.trial')} <button type="button" className="btn-secondary jr-bm-back" onClick={() => buyPro({ scope: PRO_SCOPE, amount: PRO_USD, title: 'JobTrack Pro', subtitle: t('jr.proSub') })}>{t('jr.proBtn')}</button></span></>}
@@ -402,20 +402,26 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
 // 2026-12-02 owner: "phone filling in is a lot of copy, switch tab, paste... build a phone version of the fill".
 // The same Job-Room fill bookmark runs in Safari / Chrome on the phone; it is set up by pasting its code into a bookmark.
 // UI labels below are written from iOS Safari as of 12.2026 - check them on the owner's phone (feedback: labels from real screens).
-function PhoneFill({ monthLabel, glow, onVisit }: { monthLabel: string; glow: boolean; onVisit: () => void }) {
+function PhoneFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; monthLabel: string; glow: boolean; onVisit: () => void }) {
+  // 2026-12-02: DE/FR added - {month}/{fill}/{entered}/{name} become bold parts
+  const fmt = (k: string, parts: Record<string, ReactNode>) => t(k).split(/(\{\w+\})/).map((x, i) => { const m = x.match(/^\{(\w+)\}$/); return m && m[1] in parts ? <Fragment key={i}>{parts[m[1]]}</Fragment> : x })
+  const fillName = <b className="jr-bmname">Job-Room fill</b>
   const [used] = useState(() => { try { return !!localStorage.getItem('kworld_jobtrack_fill_used') } catch { return false } })
   const [copied, setCopied] = useState(false)
   const copy = () => { void navigator.clipboard?.writeText(bookmarklet(window.location.origin)).then(() => setCopied(true)).catch(() => {}) }
+  const [copiedJob, setCopiedJob] = useState(false)
+  const copyJob = () => { let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ } if (d) void navigator.clipboard?.writeText(d).then(() => setCopiedJob(true)).catch(() => {}) }
   return <>
-    <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <a className={'jr-link' + (glow ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={onVisit}><b>Job-Room</b></a><b>:</b> eServices RAV -&gt; tap Efforts to find work -&gt; Nachweis der persönlichen Arbeitsbemühungen -&gt; tap <b className="jr-month">{monthLabel}</b> -&gt; tap +Enter -&gt; tap Bookmarks (open book icon) -&gt; tap <b className="jr-bmname">Job-Room fill</b> -&gt; tap OK -&gt; check the form -&gt; tap Save (red, bottom right) -&gt; more jobs to enter: tap Weitere erfassen -&gt; back here (JobTrack): tap <b className="jr-bmname">Entered in Job-Room</b></p>
+    <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <a className={'jr-link' + (glow ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={onVisit}><b>Job-Room</b></a><b>:</b> {fmt('jr.pf.flow', { month: <b className="jr-month">{monthLabel}</b>, fill: fillName, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> })}</p>
     {/* 2026-12-02 owner tested on Firefox (iPhone): its bookmarks don't run code the way Safari's do - send them to Safari, no guessed Firefox path */}
-    {/FxiOS|CriOS|EdgiOS/.test(navigator.userAgent) && <p className="jr-step" style={{ color: '#ffb000' }}>One-tap fill works in Safari only on the iPhone: open kworld.space/jobtrack in Safari. Then tap Sync on your computer and scan the QR with Safari to bring your jobs over.</p>}
+    {/* 2026-12-02 owner test: Firefox on the iPhone runs the bookmark, but the hand-over window can't reach Job-Room - so copy the job here, paste it into the bookmark's box */}
+    {/FxiOS|CriOS|EdgiOS/.test(navigator.userAgent) && <p className="jr-step" style={{ color: '#ffb000' }}>{t('jr.pf.thisBrowser')} <button type="button" className={copiedJob ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={copyJob}>{copiedJob ? t('jr.pf.copied') : t('jr.pf.copyJob')}</button> {t('jr.pf.pasteSteps')}</p>}
     <details className="fd-fold jr-phonefill" open={!used}>
-      <summary>Set up Job-Room fill on this phone (once)</summary>
+      <summary>{t('jr.pf.setup')}</summary>
       <ol className="jr-phonefill-steps">
-        <li>Here: <button type="button" className={copied ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={copy}>{copied ? 'Copied' : 'Copy the fill code'}</button></li>
-        <li>Safari: tap Share (square with arrow) -&gt; tap Add Bookmark -&gt; type <b>Job-Room fill</b> -&gt; tap Save.</li>
-        <li>Safari: tap Bookmarks (open book icon) -&gt; tap Edit -&gt; tap <b>Job-Room fill</b> -&gt; tap the address line -&gt; tap the (x) to clear it -&gt; tap and hold -&gt; tap Paste -&gt; tap Done.</li>
+        <li>{t('jr.pf.here')} <button type="button" className={copied ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={copy}>{copied ? t('jr.pf.copied') : t('jr.pf.copyCode')}</button></li>
+        <li>{fmt('jr.pf.s2', { name: <b>Job-Room fill</b> })}</li>
+        <li>{fmt('jr.pf.s3', { name: <b>Job-Room fill</b> })}</li>
       </ol>
     </details>
   </>
