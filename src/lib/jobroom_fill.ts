@@ -103,6 +103,15 @@ export function fillJobRoom(d: FillPayload): Promise<string[]> {
     const box = (lab as HTMLLabelElement).htmlFor ? document.getElementById((lab as HTMLLabelElement).htmlFor) : null
     const ctl = box || lab.parentElement?.querySelector('select, ng-select, input, textarea') || lab.parentElement
     const v = ctl instanceof HTMLSelectElement || ctl instanceof HTMLInputElement ? ctl.value : (ctl?.textContent || '').replace(lab.textContent || '', '').trim()
+    // 2026-12-02 owner (job 23, a text field): "enter a generic response so user doesn't have to type anything, just tap Save"
+    if ((ctl instanceof HTMLInputElement || ctl instanceof HTMLTextAreaElement) && !ctl.value) {
+      const l = (document.documentElement.lang || 'de').slice(0, 2)
+      const why = l === 'fr' ? 'Refus reçu, aucun motif indiqué' : l === 'it' ? 'Rifiuto ricevuto, nessun motivo indicato' : l === 'en' ? 'Rejection received, no reason given' : 'Absage erhalten, kein Grund angegeben'
+      const proto = ctl instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
+      Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(ctl, why)
+      ;['input', 'change', 'blur'].forEach(e => ctl.dispatchEvent(new Event(e, { bubbles: true })))
+      return
+    }
     if (!v || /bitte|choose|select|wählen|choisir/i.test(v)) mark(ctl?.closest('.form-group, div') || ctl || lab, 'Absagegrund')
   }
   return new Promise<string[]>(res => {
