@@ -61,6 +61,13 @@ function fieldMerge(base: Record<string, unknown>, p: Application, q: Applicatio
   return withBasics({ ...(out as unknown as Application), id: p.id })
 }
 
+// every detail from p; a detail p lacks comes from q (never lose data)
+function fillGaps(p: Application, q: Application): Application {
+  const o: Record<string, unknown> = { ...(q as any), ...(p as any) }
+  for (const k of Object.keys(q)) { const pv = (p as any)[k]; if (pv === undefined || pv === null || pv === '') o[k] = (q as any)[k] }
+  return withBasics({ ...(o as unknown as Application), id: p.id })
+}
+
 export function merge(pc: Application[], pcBase: Base, phone: Application[], phoneBase: Base): MergeResult {
   // 2026-11-16 owner (35 jobs on the computer, 0 in a freshly installed app, sync moved 0): a device whose whole list is
   // empty but whose last-sync record is not has lost its storage (reinstall, cleared data) - it did not delete every job.
@@ -79,6 +86,10 @@ export function merge(pc: Application[], pcBase: Base, phone: Application[], pho
     const qChanged = q ? phoneBase[id] !== key(q) : id in phoneBase
     if (p && q) {
       if (key(p) === key(q)) out.push(p)
+      // 2026-12-02 owner (3 devices): app synced 20 entered to the computer, then the phone website (16, untouched since its
+      // last sync) set the computer back to 16 - neither side had changed the job, the phone was just behind. When neither
+      // side changed it, nothing is lost: each detail keeps whichever side has it (computer's if both differ).
+      else if (!pChanged && !qChanged) { out.push(fillGaps(p, q)); merged++ }
       else if (!pChanged) { out.push(q); fromPhone++ }
       else if (!qChanged) { out.push(p); fromComputer++ }
       else {
