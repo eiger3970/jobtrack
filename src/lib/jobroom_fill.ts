@@ -108,10 +108,10 @@ export function fillJobRoom(d: FillPayload): Promise<string[]> {
       const want = (d.city || '').toLowerCase()
       const hit = opts.find(o => (o.textContent || '').toLowerCase().includes(want) && (!d.postal || (o.textContent || '').includes(d.postal))) ?? opts[0]
       if (hit) { hit.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); hit.click(); resolve(missed) }
-      else if (++tries < 40) setTimeout(pick, 200)
+      else if (++tries < 80) setTimeout(pick, 100)   // 2026-12-02 owner: speed up - look every 0.1 s (still 8 s in all)
       else { mark(city, 'Postal code / City - pick the city from the list'); city.focus(); resolve(missed) }
     }
-    setTimeout(pick, 400)
+    setTimeout(pick, 100)
   })
 }
 
@@ -123,12 +123,14 @@ export function bookmarklet(origin: string): string {
   // 2026-12-02 owner: users tap the bookmark while still in JobTrack - it checks where it is first.
   // 2026-12-02 owner: ~20 s pause after the bookmark on the phone - the hand-over window never answers there, so phones skip it (paste box after 0.5 s; owner: reduce the wait)
   // 2026-12-02 owner: 2 Job-Room tabs - browsers wipe a tab's name on the cross-site AGOV login, so the bookmark names its Job-Room tab again each run
+  // 2026-12-02 owner: 5 Job-Room tabs piled up (Firefox iPhone ignores tab names) - after a Save that worked (the form is gone) the Job-Room tab closes itself,
+  // back to JobTrack; a Save that failed (form still there) keeps the tab open. 'Filling...' shows at once while Job-Room looks up the city.
   // Owner test: Firefox (iPhone) holds an alert behind its loading state and the page freezes - messages are drawn on the page instead (say)
   const body = `(async()=>{const say=(h,c=1)=>{let n=document.getElementById('jt-say');if(!n){n=document.createElement('div');n.id='jt-say';document.body.appendChild(n)}n.style.cssText='position:fixed;left:12px;right:12px;top:calc(16px + env(safe-area-inset-top));z-index:2147483647;background:#03020a;color:#fff;font:600 17px/1.4 -apple-system,sans-serif;padding:16px;border:2px solid #ffb000;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.6)';n.style.pointerEvents=c?'auto':'none';n.innerHTML=h+(c?'<div style="margin-top:10px;color:#a0a0b0;font-size:14px">Tap to close</div>':'');n.onclick=()=>n.remove()};const JR='https://www.job-room.ch/dashboard/job-seeker';
 if(!/(^|\\.)job-room\\.ch$/.test(location.hostname)){const w0=open(JR,'jobroom');if(!w0)location.href=JR;else say('Not Job-Room. Opened Job-Room.');return}
 window.name='jobroom';if(!document.querySelector('[id*="company.name"]')){say('First tap <b>the month</b> (JobTrack 1.3 says which), then <b>+ Enter</b>, then Job-Room fill.');return}
 const fill=${fillJobRoom.toString()};
-const done=async d=>{const m=await fill(d);say((m.length?'Filled. Fix '+m.join(', ')+' -> Save.':'Filled. Check -> Save.')+'<br><br><b>THEN JobTrack: tap <u>Entered in Job-Room</u></b>',0);const sv=[...document.querySelectorAll('button')].filter(b=>/^\\s*(Save|Speichern|Enregistrer|Salva)\\s*$/i.test(b.textContent||'')).pop();if(sv)sv.scrollIntoView({behavior:'smooth',block:'center'});else scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})};
+const done=async d=>{say('Filling...',0);const m=await fill(d);say((m.length?'Filled. Fix '+m.join(', ')+' -> Save.':'Filled. Check -> Save.')+'<br><br><b>THEN JobTrack: tap <u>Entered in Job-Room</u></b>',0);const sv=[...document.querySelectorAll('button')].filter(b=>/^\\s*(Save|Speichern|Enregistrer|Salva)\\s*$/i.test(b.textContent||'')).pop();if(sv){sv.scrollIntoView({behavior:'smooth',block:'center'});sv.addEventListener('click',()=>{let k=0;const c=setInterval(()=>{if(!document.querySelector('[id*="company.name"]')){clearInterval(c);close()}else if(++k>40)clearInterval(c)},250)})}else scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})};
 let got=false;const on=e=>{if(e.origin!=='${origin}'||!e.data||!e.data.jobtrack||got)return;got=true;removeEventListener('message',on);done(e.data)};
 addEventListener('message',on);
 const ph=/iPhone|iPad|Android/.test(navigator.userAgent);const w=ph?null:open('${origin}/jobtrack_fill.html','jobtrackfill','width=360,height=200');
