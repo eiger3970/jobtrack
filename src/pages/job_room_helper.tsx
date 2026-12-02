@@ -7,7 +7,7 @@ import { swissDate, type Application, JR_METHOD, jobRoomEntry, jobRoomMissing, l
 import { fillPayload, FILL_KEY, bookmarklet } from '../lib/jobroom_fill'
 import { rememberSeen, newlyFilled } from '../lib/jr_seen'
 import { useProKey, buyPro } from '../lib/pro'
-import { isApp } from '../lib/platform'
+import { isApp, isAndroid } from '../lib/platform'
 import { inAppFill, openJobRoomFill } from '../lib/jr_inapp'
 import { PRO_KEY, PRO_USD, PRO_SCOPE } from './job_track_pro'
 import { useWrongJobLinks, jrAdId } from '../lib/jr_check'
@@ -440,11 +440,11 @@ function AppFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; m
     let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ }
     if (!d) return
     onVisit(); setOpened(true)
-    void openJobRoomFill(JSON.parse(d), { btn: t('jr.app.formBtn'), ok: t('jr.app.ok'), fix: t('jr.app.fix'), noForm: t('jr.app.noForm'), noFormH: t('jr.app.noFormH'), noLogin: t('jr.app.noLogin'), noLoginH: t('jr.app.noLoginH'), noMenu: t('jr.app.noMenu'), loading: t('jr.app.loading'), slow: t('jr.app.slow'), agovTick: t('jr.app.agovTick'), agovBack: t('jr.app.agovBack') }, () => { /* back in JobTrack */ })
+    void openJobRoomFill(JSON.parse(d), { btn: t('jr.app.formBtn'), ok: t('jr.app.ok'), fix: t('jr.app.fix'), noForm: t('jr.app.noForm'), noFormH: t('jr.app.noFormH'), noLogin: t('jr.app.noLogin'), noLoginH: t('jr.app.noLoginH'), noMenu: t('jr.app.noMenu'), loading: t('jr.app.loading'), slow: t('jr.app.slow'), agovTick: t('jr.app.agovTick'), agovBack: t(isAndroid() ? 'jr.app.agovBackA' : 'jr.app.agovBack') }, () => { /* back in JobTrack */ })
   }
   return <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <button type="button" className={opened ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={open}>{t('jr.app.btn')}</button>
     {/* 2026-12-02 owner: courtesy pre-warning before the login - AGOV access says nothing, so JobTrack tells: back at the green tick, no OK, how to swipe */}
-    <span className="jr-agov-tip"><svg width="26" height="40" viewBox="0 0 56 90" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="2" width="40" height="62" rx="7" /><path d="M24 52V44c0-4 2-6 6-6h8" /><path d="M35 34l4 4-4 4" /><path d="M21 80V61a3 3 0 0 1 6 0v10" /><path d="M27 70a3 3 0 0 1 6 0v3" /><path d="M33 72a3 3 0 0 1 6 0v5c0 6-4 11-10 11h-3c-4 0-6-2-8-5l-5-7a2.5 2.5 0 0 1 4-3l4 3" /></svg><span><b>{t('jr.app.agovTick')}</b><br />{t('jr.app.agovBack')}</span></span>
+    <span className="jr-agov-tip"><svg width="26" height="40" viewBox="0 0 56 90" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="2" width="40" height="62" rx="7" /><path d="M24 52V44c0-4 2-6 6-6h8" /><path d="M35 34l4 4-4 4" /><path d="M21 80V61a3 3 0 0 1 6 0v10" /><path d="M27 70a3 3 0 0 1 6 0v3" /><path d="M33 72a3 3 0 0 1 6 0v5c0 6-4 11-10 11h-3c-4 0-6-2-8-5l-5-7a2.5 2.5 0 0 1 4-3l4 3" /></svg><span><b>{t('jr.app.agovTick')}</b><br />{t(isAndroid() ? 'jr.app.agovBackA' : 'jr.app.agovBack')}</span></span>
     <b>{t('jr.app.page')}</b> <SegSteps id="jr13app1" text={monthStep(t('jr.pf.fx1'), monthLabel)} map={m} />
     <br /><b>{t('jr.pf.fxJr')}</b> <SegSteps id="jr13app2" text={t('jr.app.l2')} map={m} />
     <br /><b>{t('jr.pf.fxJt')}</b> <SegSteps id="jr13app3" text={t('jr.pf.fx4')} map={m} /></p>

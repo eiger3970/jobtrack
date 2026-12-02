@@ -9,6 +9,7 @@
     "sync": "npm run build && cap sync"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
     "@capacitor/app-launcher": "^7.0.4",
     "@capacitor/core": "^7.6.9",
     "@capacitor/filesystem": "^7.1.9",

@@ -1,0 +1,46 @@
+name: Android Build (debug APK)
+
+# 2026-12-02 owner: "go for android" - a debug APK for the owner's 12 test phones
+# (install from the file). Google Play (signed .aab, closed test 12 testers / 14 days) comes after.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'ios/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Web app + Capacitor sync
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -q
+          cp app/build/outputs/apk/debug/app-debug.apk ../JobTrack.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JobTrack-apk
+          path: JobTrack.apk

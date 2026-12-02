@@ -5,11 +5,16 @@
 // buyer gets. From there the app works exactly like the website: Pro key -> kworld_jobtrack_pro,
 // pack key -> kworld_jobtrack_pack_token, and cvgen-writer counts the finds per key.
 import { Purchases, PRODUCT_CATEGORY } from '@revenuecat/purchases-capacitor'
-import { isApp } from './platform'
+import { isApp, isAndroid } from './platform'
 
 // RevenueCat -> Project "kworld" -> Apps -> JobTrack (App Store) -> Public API key (starts "appl_").
 // Empty = store not set up yet: Buy shows "not available yet" instead of failing silently.
 const RC_APPLE_KEY = 'appl_BoZvzUtcYHnRmbgavBrFuTdREOw'   // 2026-11-28 RevenueCat project JobTrack (public key, safe in the app)
+
+// 2026-12-02 Android: RevenueCat -> Project "kworld" -> Apps -> JobTrack (Play Store) -> Public API key (starts "goog_").
+// Empty until Google Play + RevenueCat are set up: Buy then says "not available yet".
+const RC_GOOGLE_KEY = ''
+const RC_KEY = (): string => (isAndroid() ? RC_GOOGLE_KEY : RC_APPLE_KEY)
 
 const SITE = 'https://kworld.space'
 const PRO_STORAGE = 'kworld_jobtrack_pro'
@@ -23,8 +28,8 @@ const PRODUCT_FOR_SCOPE = (scope: string): string =>
 
 let ready: Promise<boolean> | null = null
 function setup(): Promise<boolean> {
-  if (!isApp() || !RC_APPLE_KEY) return Promise.resolve(false)
-  if (!ready) ready = Purchases.configure({ apiKey: RC_APPLE_KEY }).then(() => true).catch(() => { ready = null; return false })
+  if (!isApp() || !RC_KEY()) return Promise.resolve(false)
+  if (!ready) ready = Purchases.configure({ apiKey: RC_KEY() }).then(() => true).catch(() => { ready = null; return false })
   return ready
 }
 
