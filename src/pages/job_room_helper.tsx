@@ -416,8 +416,17 @@ const monthStep = (text: string, monthLabel: string) => monthLabel === thisMonth
 // app = Fill in Job-Room, + Enter, JobTrack fill, Save, close, Entered = 6; phone browser = copy + open, + Enter, 3 dots,
 // Bookmarks, Desktop Bookmarks, Bookmarks Toolbar, Job-Room fill, hold, Paste, OK, Save, back, Entered = 13.
 const EASE = [{ k: 'pc', n: 6 }, { k: 'app', n: 6 }, { k: 'web', n: 13 }] as const
+// 2026-12-02 owner: "(Desktop has autofill.)" must open + show this fold in the app too - React state, not a DOM poke
+// (WKWebView kept it shut), opened by the 'jr-ease-open' event, scrolled to after React has opened it.
 function EaseCompare({ t, here, open }: { t: (k: string) => string; here: 'pc' | 'app' | 'web'; open: boolean }) {
-  return <details id="jr-ease" className="fd-fold jr-ease" open={open}>
+  const [isOpen, setOpen] = useState(open)
+  const ref = useRef<HTMLDetailsElement>(null)
+  useEffect(() => setOpen(open), [open])
+  useEffect(() => {
+    const go = () => { setOpen(true); setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }
+    window.addEventListener('jr-ease-open', go); return () => window.removeEventListener('jr-ease-open', go)
+  }, [])
+  return <details ref={ref} id="jr-ease" className="fd-fold jr-ease" open={isOpen} onToggle={e => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
     <summary>{t('jr.ease.h')}</summary>
     <ul className="jr-ease-list">{EASE.map(e => <li key={e.k} className={e.k === here ? 'on' : undefined}>
       <TapCount n={e.n} label={t('fd.tapsAria')} maxCount={13} /> <span>{t('jr.ease.' + e.k)}{e.k === here && <b> - {t('jr.ease.here')}</b>}</span></li>)}</ul>
@@ -431,7 +440,7 @@ function AppFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; m
     let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ }
     if (!d) return
     onVisit(); setOpened(true)
-    void openJobRoomFill(JSON.parse(d), { btn: t('jr.app.formBtn'), ok: t('jr.app.ok'), fix: t('jr.app.fix') }, () => { /* back in JobTrack */ })
+    void openJobRoomFill(JSON.parse(d), { btn: t('jr.app.formBtn'), ok: t('jr.app.ok'), fix: t('jr.app.fix'), noForm: t('jr.app.noForm'), loading: t('jr.app.loading'), slow: t('jr.app.slow'), agovBack: t('jr.app.agovBack') }, () => { /* back in JobTrack */ })
   }
   return <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <button type="button" className={opened ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={open}>{t('jr.app.btn')}</button>
     <br /><b>{t('jr.app.page')}</b> <SegSteps id="jr13app1" text={monthStep(t('jr.pf.fx1'), monthLabel)} map={m} />

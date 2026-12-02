@@ -205,7 +205,7 @@ export default function OrpPanel({ apps, t, onClose, onUpdate, initialCleanup = 
 
   const fillNext = (glow: boolean) => (!mobile && country === 'CH' && !fillReady) ? <button ref={fillNextRef} type="button" className={(glow ? 'btn btn-glow jt-guidance-glow' : 'btn-secondary') + ' jt-fill-next'} onClick={() => { if (entryMode === 'autofill') { setDragged(false); setStep('setup') } else setFillReady(true) }}>{t('orp.nextStep')}</button> : null
   // 2026-12-02 owner: "(Desktop has autofill.)" is a value-added pointer - it scrolls to "Easiest way to enter jobs" and unfolds it
-  const showEase = () => { const d = document.getElementById('jr-ease') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }
+  const showEase = () => window.dispatchEvent(new Event('jr-ease-open'))
   const fillChoice = <>
           {!mobile && country === 'CH' && <fieldset aria-labelledby="orp-entry-heading" className={'orp-entry-choice' + (!fillReady && !entryChosen ? ' jr-glow' : '')}>
             <div id="orp-entry-heading" className="orp-entry-heading">{t('entry.choose')}</div>
