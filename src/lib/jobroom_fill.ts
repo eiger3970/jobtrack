@@ -132,7 +132,15 @@ export function fillJobRoom(d: FillPayload): Promise<string[]> {
 // Paste prompts confused): it opens a small JobTrack window, which hands over the card
 // that is open in JobTrack and closes itself. Clipboard / paste box only as a fallback.
 export const FILL_KEY = 'kworld_jobtrack_fill_next'
+// 2026-12-02 owner: "maximum auto for users" - the bookmark is now a tiny loader: each click fetches the latest fill
+// (jr_fill.js, built from bookmarkletCode by vite.config.ts) from kworld.space, so a fill fix never needs a new bookmark.
+// Job-Room sends no Content-Security-Policy (checked 2026-12-02), so the script tag loads.
 export function bookmarklet(origin: string): string {
+  const body = `(function(){var s=document.createElement('script');s.src='${origin}/jr_fill.js?v='+Date.now();s.onerror=function(){alert('JobTrack: the fill could not load. Check the internet connection, then click Job-Room fill again.')};document.body.appendChild(s)})()`
+  return 'javascript:void(' + encodeURIComponent(body) + ')'
+}
+
+export function bookmarkletCode(origin: string): string {
   // 2026-12-02 owner: users tap the bookmark while still in JobTrack - it checks where it is first.
   // 2026-12-02 owner: ~20 s pause after the bookmark on the phone - the hand-over window never answers there, so phones skip it (paste box after 0.5 s; owner: reduce the wait)
   // 2026-12-02 owner: 2 Job-Room tabs - browsers wipe a tab's name on the cross-site AGOV login, so the bookmark names its Job-Room tab again each run
@@ -151,5 +159,5 @@ setTimeout(async()=>{if(got)return;if(w&&!w.closed)return;removeEventListener('m
 let t='';try{t=await navigator.clipboard.readText()}catch(e){}
 if(!t||t.indexOf('"jobtrack"')<0)t=prompt('JobTrack: paste here ↓')||'';
 if(t.indexOf('"jobtrack"')<0)return;done(JSON.parse(t))},ph?500:5000)})()`
-  return 'javascript:void(' + encodeURIComponent(body.replace(/\n/g, '')) + ')'
+  return body.replace(/\n/g, '')
 }

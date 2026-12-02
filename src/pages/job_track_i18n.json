@@ -1809,6 +1809,8 @@
       "de": "Feld antippen",
       "fr": "Touchez un carré"
     },
+    "jr.bm.update": {"en": "Job-Room fill bookmark: new version that updates itself (now also marks Absagegrund). Drag the new one to the bar once, then delete the old one (right-click -> Delete).", "de": "Lesezeichen Job-Room fill: neue Version, die sich selbst aktualisiert (markiert jetzt auch den Absagegrund). Das neue einmal in die Leiste ziehen, dann das alte löschen (Rechtsklick -> Löschen).", "fr": "Favori Job-Room fill : nouvelle version qui se met à jour toute seule (marque aussi l’Absagegrund). Glissez le nouveau une fois dans la barre, puis supprimez l’ancien (clic droit -> Supprimer)."},
+    "jr.bm.updateBtn": {"en": "Update bookmark", "de": "Lesezeichen aktualisieren", "fr": "Mettre à jour le favori"},
     "jr.bm.again": {
       "en": "One-click fill is set up - set up again",
       "de": "Ein-Klick-Ausfüllen eingerichtet - neu einrichten",
