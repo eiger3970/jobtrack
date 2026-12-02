@@ -18,7 +18,7 @@
     "jr.manualEntry": {"en": "Copy the fields into Job-Room for {month}.", "de": "Felder für {month} in Job-Room kopieren.", "fr": "Copiez les champs dans Job-Room pour {month}."},
     "entry.useManual": {"en": "Use manual fill instead", "de": "Stattdessen manuell ausfüllen", "fr": "Utiliser le remplissage manuel"},
     "entry.autofillInfo": {"en": "Then Pro, once for good. Review before submitting to Job-Room.", "de": "Danach Pro, einmalig für immer. Vor dem Absenden an Job-Room prüfen.", "fr": "Ensuite Pro, une seule fois pour toujours. Vérifier avant l'envoi à Job-Room."},
-    "entry.autofill": {"en": "Job-Room form auto fill (3 free auto fills)", "de": "Job-Room-Formular automatisch ausfüllen (3 kostenlose Auto-Ausfüllen)", "fr": "Remplissage automatique du formulaire Job-Room (3 remplissages gratuits)"},
+    "entry.autofill": {"en": "Job-Room form autofill (3 free autofills)", "de": "Job-Room-Formular automatisch ausfüllen (3 kostenlose Auto-Ausfüllen)", "fr": "Remplissage automatique du formulaire Job-Room (3 remplissages gratuits)"},
     "entry.manualInfo": {"en": "Free. Copy each field into Job-Room.", "de": "Kostenlos. Felder einzeln in Job-Room kopieren.", "fr": "Gratuit. Copier chaque champ dans Job-Room."},
     "details.choose": {"en": "Missing application details in JobTrack", "de": "Fehlende Bewerbungsangaben in JobTrack", "fr": "Informations de candidature manquantes dans JobTrack"},
     "details.ai": {"en": "AI - search when I choose a job", "de": "KI - beim Auswählen einer Bewerbung suchen", "fr": "IA - rechercher lorsque je choisis une candidature"},
@@ -1169,9 +1169,9 @@
       "fr": "Collez l'annonce ici"
     },
     "ad.fill": {
-      "en": "Fill in from the ad",
-      "de": "Aus dem Inserat füllen",
-      "fr": "Remplir depuis l'annonce"
+      "en": "Job ad autofill",
+      "de": "Inserat automatisch ausfüllen",
+      "fr": "Annonce remplissage auto"
     },
     "ad.check": {
       "en": "Filled in - check, then Save.",
@@ -1179,8 +1179,8 @@
       "fr": "Rempli - vérifiez, puis Enregistrer."
     },
     "ad.step.computer": {
-      "en": "In a job ad: Ctrl+A, Ctrl+C. Here: Ctrl+V.",
-      "de": "Im Inserat: Ctrl+A, Ctrl+C. Hier: Ctrl+V.",
+      "en": "In a job ad: Ctrl+A -> Ctrl+C -> Ctrl+V here.",
+      "de": "Im Inserat: Ctrl+A -> Ctrl+C -> Ctrl+V hier.",
       "fr": "Dans l'annonce : Ctrl+A, Ctrl+C. Ici : Ctrl+V."
     },
     "ad.step.phone": {
@@ -1777,10 +1777,10 @@
     "jr.pf.fx3": {"en": "check -> tap Save (red, bottom right)", "de": "prüfen -> Speichern tippen (rot, unten rechts)", "fr": "vérifiez -> touchez Enregistrer (rouge, en bas à droite)"},
     "jr.pf.fxJt": {"en": "JobTrack (back here):", "de": "JobTrack (zurück hierher):", "fr": "JobTrack (de retour ici) :"},
     "jr.pf.fx4": {"en": "tap {entered}", "de": "{entered} tippen", "fr": "touchez {entered}"},
-    "jr.app.btn": {"en": "Job-Room auto-fill", "de": "Job-Room automatisch ausfüllen", "fr": "Job-Room remplissage auto"},
-    "jr.app.formBtn": {"en": "Auto-fill form", "de": "Formular automatisch ausfüllen", "fr": "Remplir le formulaire"},
+    "jr.app.btn": {"en": "Job-Room autofill", "de": "Job-Room automatisch ausfüllen", "fr": "Job-Room remplissage auto"},
+    "jr.app.formBtn": {"en": "Autofill form", "de": "Formular automatisch ausfüllen", "fr": "Remplir le formulaire"},
     "jr.app.page": {"en": "Job-Room webpage (opens in the app):", "de": "Job-Room-Webseite (öffnet in der App):", "fr": "Page Job-Room (s'ouvre dans l'app) :"},
-    "jr.app.l2": {"en": "tap Auto-fill form (green, bottom right) -> check -> tap Save (red, bottom right) -> close (top)", "de": "Formular automatisch ausfüllen tippen (grün, unten rechts) -> prüfen -> Speichern tippen (rot, unten rechts) -> schliessen (oben)", "fr": "touchez Remplir le formulaire (vert, en bas à droite) -> vérifiez -> touchez Enregistrer (rouge, en bas à droite) -> fermez (en haut)"},
+    "jr.app.l2": {"en": "tap Autofill form (green, bottom right) -> check -> tap Save (red, bottom right) -> close (top)", "de": "Formular automatisch ausfüllen tippen (grün, unten rechts) -> prüfen -> Speichern tippen (rot, unten rechts) -> schliessen (oben)", "fr": "touchez Remplir le formulaire (vert, en bas à droite) -> vérifiez -> touchez Enregistrer (rouge, en bas à droite) -> fermez (en haut)"},
     "jr.app.ok": {"en": "Filled. Check -> Save. THEN close (top) -> JobTrack: tap Entered in Job-Room", "de": "Ausgefüllt. Prüfen -> Speichern. DANN schliessen (oben) -> JobTrack: In Job-Room erfasst tippen", "fr": "Rempli. Vérifiez -> Enregistrer. PUIS fermez (en haut) -> JobTrack : touchez Saisie dans Job-Room"},
     "jr.app.fix": {"en": "Filled. Fix {f} -> Save. THEN close (top) -> JobTrack: tap Entered in Job-Room", "de": "Ausgefüllt. {f} korrigieren -> Speichern. DANN schliessen (oben) -> JobTrack: In Job-Room erfasst tippen", "fr": "Rempli. Corrigez {f} -> Enregistrer. PUIS fermez (en haut) -> JobTrack : touchez Saisie dans Job-Room"},
     "jr.ease.h": {"en": "Easiest way to enter jobs", "de": "Einfachster Weg, Stellen zu erfassen", "fr": "Le plus simple pour saisir les postes"},
@@ -2342,7 +2342,7 @@
       "fr": "Appuyez sur les boutons, termes de recherche préremplis"
     },
     "jr.trial": {
-      "en": "Your first 3 auto fills are free: just use the Job-Room fill bookmark below. After that, get Pro (once).",
+      "en": "Your first 3 autofills are free: just use the Job-Room fill bookmark below. After that, get Pro (once).",
       "de": "Die ersten 3 automatischen Ausfüllen sind gratis: einfach das Lesezeichen Job-Room fill unten benutzen. Danach Pro (einmalig).",
       "fr": "Les 3 premiers remplissages automatiques sont gratuits : utilisez simplement le marque-page Job-Room fill ci-dessous. Ensuite, Pro (une fois)."
     },
@@ -2352,7 +2352,7 @@
       "fr": "Obtenir Pro - US$5"
     },
     "jr.proSub": {
-      "en": "Job-Room auto fill and reply rates. Pay once.",
+      "en": "Job-Room autofill and reply rates. Pay once.",
       "de": "Job-Room automatisch ausfüllen und Antwortquoten. Einmal zahlen.",
       "fr": "Remplissage automatique Job-Room et taux de réponse. Un seul paiement."
     },

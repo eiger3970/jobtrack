@@ -204,6 +204,8 @@ export default function OrpPanel({ apps, t, onClose, onUpdate, initialCleanup = 
   const periodValid = mode === 'month' ? /^\d{4}-(0[1-9]|1[0-2])$/.test(month) : !!enteredRegistration && !Number.isNaN(enteredDate.getTime()) && enteredDate.toISOString().slice(0, 10) === enteredRegistration
 
   const fillNext = (glow: boolean) => (!mobile && country === 'CH' && !fillReady) ? <button ref={fillNextRef} type="button" className={(glow ? 'btn btn-glow jt-guidance-glow' : 'btn-secondary') + ' jt-fill-next'} onClick={() => { if (entryMode === 'autofill') { setDragged(false); setStep('setup') } else setFillReady(true) }}>{t('orp.nextStep')}</button> : null
+  // 2026-12-02 owner: "(Desktop has autofill.)" is a value-added pointer - it scrolls to "Easiest way to enter jobs" and unfolds it
+  const showEase = () => { const d = document.getElementById('jr-ease') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }
   const fillChoice = <>
           {!mobile && country === 'CH' && <fieldset aria-labelledby="orp-entry-heading" className={'orp-entry-choice' + (!fillReady && !entryChosen ? ' jr-glow' : '')}>
             <div id="orp-entry-heading" className="orp-entry-heading">{t('entry.choose')}</div>
@@ -307,7 +309,7 @@ export default function OrpPanel({ apps, t, onClose, onUpdate, initialCleanup = 
                 {red > 0 && <span className="orp-sq need">{red}</span>}
                 {entered > 0 && <span className="orp-sq done">{entered}</span>}
               </p>
-              <p className="orp-hint">{t(mobile ? 'orp.workHintPhone' : 'orp.workHint')}</p>
+              <p className="orp-hint">{mobile ? <>{t('orp.workHintPhone').replace(/\s*\([^)]*\)\s*$/, '')} <button type="button" className="orp-ease-link" onClick={showEase}>({t('jr.desktopAutofill')})</button></> : t('orp.workHint')}</p>
             </div>
           })()}
           {country === 'CH' && !cleanup && <details className="orp-details">
@@ -336,7 +338,7 @@ export default function OrpPanel({ apps, t, onClose, onUpdate, initialCleanup = 
           </div>}
           </details>}
           {country !== 'CH' && !cleanup ? <OrpAu rows={rows} t={t} onUpdate={onUpdate} country={country} /> : <>
-          {!cleanup && rows.length === 0 && <p className="orp-hint">{t(mobile ? 'orp.workHintPhone' : 'orp.workHint')}</p>}
+          {!cleanup && rows.length === 0 && <p className="orp-hint">{mobile ? <>{t('orp.workHintPhone').replace(/\s*\([^)]*\)\s*$/, '')} <button type="button" className="orp-ease-link" onClick={showEase}>({t('jr.desktopAutofill')})</button></> : t('orp.workHint')}</p>}
           {/* 2026-12-02 owner: the app showed the copy-each-field steps - the app has no bookmark, its own Fill in Job-Room button is the main way, copy steps only when Manual is chosen */}
           <JobRoomHelper fillChoice={fillChoice} fillNext={fillNext} fillReady={mobile || fillReady} key={cleanup ? 'cleanup' : `${mode}-${month}`} allApps={apps} rows={rows} monthLabel={jobRoomMonth} onUpdate={onUpdate} t={t} cleanupOnly={cleanup} mobile={mobile} manual={entryMode !== 'autofill' || (!(isApp() && inAppFill) && !(() => { try { return localStorage.getItem(BM_DONE_KEY) === '1' } catch { return false } })())} onSetup={mobile || entryMode === 'manual' ? undefined : () => setStep('setup')} />
           {!cleanup && rows.length === 0 && <button type="button" className="btn-secondary" onClick={() => setCleanup(true)}>{t('cleanup.allButton')}</button>}

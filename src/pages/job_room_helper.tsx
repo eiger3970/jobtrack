@@ -417,7 +417,7 @@ const monthStep = (text: string, monthLabel: string) => monthLabel === thisMonth
 // Bookmarks, Desktop Bookmarks, Bookmarks Toolbar, Job-Room fill, hold, Paste, OK, Save, back, Entered = 13.
 const EASE = [{ k: 'pc', n: 6 }, { k: 'app', n: 6 }, { k: 'web', n: 13 }] as const
 function EaseCompare({ t, here, open }: { t: (k: string) => string; here: 'pc' | 'app' | 'web'; open: boolean }) {
-  return <details className="fd-fold jr-ease" open={open}>
+  return <details id="jr-ease" className="fd-fold jr-ease" open={open}>
     <summary>{t('jr.ease.h')}</summary>
     <ul className="jr-ease-list">{EASE.map(e => <li key={e.k} className={e.k === here ? 'on' : undefined}>
       <TapCount n={e.n} label={t('fd.tapsAria')} maxCount={13} /> <span>{t('jr.ease.' + e.k)}{e.k === here && <b> - {t('jr.ease.here')}</b>}</span></li>)}</ul>
