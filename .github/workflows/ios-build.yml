@@ -24,7 +24,7 @@ jobs:
       - name: Web app + Capacitor sync
         run: |
           npm ci
-          VITE_APP_BUILD=test-${{ github.run_number }} npm run build   # shown in Settings (2026-12-02)
+          npm run build
           npx cap sync ios
 
       - name: Build iOS archive (no signing)
