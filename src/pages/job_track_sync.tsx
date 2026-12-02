@@ -18,6 +18,7 @@ interface Quota { target: number; period: 'week' | 'fortnight' | 'month' }
 interface Props {
   lang: Lang; apps: Application[]; quota: Quota | null
   setApps: (a: Application[]) => void; setQuota: (q: Quota) => void; onClose: () => void
+  onBackup?: () => void   // 2026-12-02 owner: save a backup file before clearing a shared computer
 }
 
 // the list as it was right after this device's last sync (see merge rules)
@@ -227,10 +228,14 @@ function SyncSteps({ phone, step, left }: { phone: boolean; step: number; left: 
   )
 }
 
-export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onClose }: Props) {
+export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onClose, onBackup }: Props) {
+  const [backedUp, setBackedUp] = useState(false)
   const L: Tx = (en, de, fr) => (lang === 'de' ? de : lang === 'fr' ? fr : en)
   // the phone arrives with #sync=...&e=... from the QR, or scans it (app)
   const [hashLink] = useState(linkFromHash)
+  // 2026-12-02 owner: after one failed try the #sync= code stayed in the phone's address, so every refresh rejoined the old,
+  // dead session ("no answer from the computer") - the code leaves the address as soon as it is read
+  useEffect(() => { if (hashLink) history.replaceState(null, '', window.location.pathname) }, [hashLink])
   const phone = hashLink !== null || onPhone() || (import.meta.env.DEV && /^#preview=sync(phone|lost|scan)$/.test(window.location.hash))
   const [link, setLink] = useState<{ room: string; key: string } | null>(() => hashLink ?? (phone ? null : { room: newRoom(), key: newKey() }))
   const [state, setState] = useState<State>(import.meta.env.DEV && window.location.hash === '#preview=synclost' ? 'lost' : import.meta.env.DEV && window.location.hash === '#preview=syncdone' ? 'done' : hashLink ? 'waiting' : phone ? 'scan' : 'start')
@@ -359,8 +364,10 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     {phone && hashLink && !isApp() && <p className="jts-app-line">{L('This synced the browser. Using the JobTrack app? Sync from inside the app.', 'Synchronisiert wurde der Browser. JobTrack-App? In der App synchronisieren.', "Le navigateur est synchronisé. Vous utilisez l'app JobTrack\u202f? Synchronisez depuis l'app.")}</p>}
     {!phone && <div className="jts-shared">
       <p className="jts-step">{L('Shared or library computer? Clear it now:', 'Fremder oder Bibliotheks-Computer? Jetzt leeren:', 'Ordinateur partagé ou de bibliothèque? Videz-le maintenant:')}</p>
-      <ClearBox L={L} n={result.apps.length} at={Date.now()} onClear={clearHere}
-        extra={hasCv && <label className="jts-check"><input type="checkbox" checked={withCv} onChange={e => setWithCv(e.target.checked)} />{L('Also my CV from the CV page (not synced - download it first)', 'Auch meinen Lebenslauf von der CV-Seite (nicht synchronisiert - zuerst herunterladen)', 'Aussi mon CV de la page CV (non synchronisé - téléchargez-le avant)')}</label>} />
+      {/* 2026-12-02 owner: backup first, so hard-won data is never lost - Clear only shows once the backup file is saved */}
+      {onBackup && <button type="button" className={backedUp ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={() => { onBackup(); setBackedUp(true) }}>{backedUp ? L('Backup file saved', 'Sicherungsdatei gespeichert', 'Fichier de sauvegarde enregistré') : L('1. Save backup file', '1. Sicherungsdatei speichern', '1. Enregistrer le fichier de sauvegarde')}</button>}
+      {(!onBackup || backedUp) && <ClearBox L={L} n={result.apps.length} at={Date.now()} onClear={clearHere}
+        extra={hasCv && <label className="jts-check"><input type="checkbox" checked={withCv} onChange={e => setWithCv(e.target.checked)} />{L('Also my CV from the CV page (not synced - download it first)', 'Auch meinen Lebenslauf von der CV-Seite (nicht synchronisiert - zuerst herunterladen)', 'Aussi mon CV de la page CV (non synchronisé - téléchargez-le avant)')}</label>} />}
     </div>}
   </>)
   else if (state === 'lost') body = (
@@ -369,6 +376,8 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
       <p className="jts-lost-head jts-lost-say" role="status"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ffb020" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01" /></svg><span>{phone ? 'Phone: no answer from the computer - nothing was synced' : 'Computer: the QR closed after 30 s - no phone linked, nothing was synced'}</span></p>
       {/* 2026-11-10 owner: an image before 1. and 2., the text folded up by default */}
       {phone ? <div className="jts-hint"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4da3ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /><rect x="8" y="6" width="3" height="3" /><rect x="13" y="6" width="3" height="3" /><rect x="8" y="11" width="3" height="3" /><path d="M13 11h3v3" /></svg><b className="jts-num">1.</b><p>{L('Computer: is the QR still open? It closes after 30 s - New QR there, then scan again', 'Computer -> kworld.space/jobtrack -> Sync Telefon + Computer: ist der QR noch offen?', 'Ordinateur -> kworld.space/jobtrack -> Sync téléphone + ordinateur: le QR est-il encore ouvert?')}</p></div> : <div className="jts-hint"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#00ff41" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M9 8V6h2M15 8V6h-2M9 14v2h2M15 14v2h-2M10 11h4" /></svg><b className="jts-num">1.</b><p>Phone: open the camera first, then tap New QR below and scan it at once</p></div>}
+      {/* 2026-12-02 owner: sync only worked after both browsers were refreshed and the phone browser restarted - say so first */}
+      <div className="jts-hint"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ffb020" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg><p><b>{L('Refresh, then restart', 'Neu laden, dann neu starten', 'Actualisez, puis redémarrez')}</b><br />{L('1. refresh JobTrack on the phone and on the computer', '1. JobTrack auf Handy und Computer neu laden', '1. actualisez JobTrack sur le téléphone et sur l’ordinateur')}<br />{L('2. still failing: close the phone browser completely, open it again', '2. geht es noch nicht: Handy-Browser ganz schließen, wieder öffnen', '2. toujours pas : fermez complètement le navigateur du téléphone, rouvrez-le')}</p></div>
       <div className="jts-hint"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#00ff41" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0" /><circle cx="12" cy="19.5" r="1" /></svg><b className="jts-num">2.</b><p><b>{L('Cable or Wi-Fi', 'Kabel oder WLAN', 'Câble ou Wi-Fi')}</b><br />{L('cable: unplug, plug back in firmly', 'Kabel: ausstecken, fest wieder einstecken', 'câble: débranchez, rebranchez bien')}<br />{L('Wi-Fi: off and on again, on both devices', 'WLAN: aus und wieder ein, auf beiden Geräten', 'Wi-Fi: désactivez puis réactivez, sur les deux appareils')}</p></div>
       <button className="btn btn-glow" onClick={again} aria-label={L('Try again', 'Nochmals versuchen', 'Réessayer')}><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5" /></svg><span className="jts-again-txt">{phone ? 'Try again' : 'New QR'}</span></button>
     </div>

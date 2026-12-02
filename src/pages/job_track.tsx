@@ -1621,7 +1621,7 @@ export default function JobTrack() {
           <button type="button" className="jt-tile" onClick={() => closeWelcome(false)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg><span>{finishL('Start a new list', 'Neue Liste beginnen', 'Nouvelle liste')}</span></button>
         </div>
       </dialog>
-      {syncOpen && <JobTrackSync lang={lang} apps={apps} quota={quota} setApps={setApps} setQuota={setQuota} onClose={() => setSyncOpen(false)} />}
+      {syncOpen && <JobTrackSync lang={lang} apps={apps} quota={quota} setApps={setApps} setQuota={setQuota} onClose={() => setSyncOpen(false)} onBackup={exportBackup} />}
 
       {modal && (
         <div className={'modal' + (editing ? '' : ' fill-top')} onClick={() => setModal(false)}>
