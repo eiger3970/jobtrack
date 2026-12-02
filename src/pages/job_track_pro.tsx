@@ -53,7 +53,7 @@ const FVP: [ReturnType<typeof I>, string, string, string][] = [
   [I('M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5'), 'Sync + backup', 'y', 'y'],
   [I('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5'), 'Job-Room report', 'y', 'y'],
   [I('M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM21 21l-4.3-4.3'), 'AI finds', 'Unlimited', '+20 busy days'],
-  [I('M13 2 3 14h9l-1 8 10-12h-9z'), 'Job-Room auto fill', '3 jobs', 'y'],
+  [I('M13 2 3 14h9l-1 8 10-12h-9z'), 'Job-Room autofill', '3 jobs', 'y'],
   [I('M3 3v18h18M7 16v-3M12 16V8M17 16v-6'), 'Best CV stats', '-', 'y'],
   [I('M19 5 5 19M6.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 15a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'), 'Reply rates', '-', 'y'],
   [I('M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18'), 'Follow-ups in calendar', '-', 'y'],
