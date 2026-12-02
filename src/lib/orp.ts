@@ -105,6 +105,15 @@ const COMPANY_PAGE = /\/(contact|kontakt|contatto|about|locations?|addresses|off
 const LIST_PAGE = /\/q-[^/]*(emplois|jobs|stellen)|\/(jobs|emplois|stellenangebote|stellen|offres(-emploi)?|jobsuche)\/?$|\/(jobs|emplois)\/search|\/search\/?$/i
 // 2026-11-05 owner: a link the person picked and pasted is trusted, even when it ends in /jobs - only real search results stay refused
 const LIST_SEARCH = /\/q-[^/]*(emplois|jobs|stellen)|\/(jobs|emplois)\/search|\/search\/?$/i
+// 2026-12-02 owner: Job-Room refused a jobup.ch link ("Bitte erfassen Sie den Link im korrekten Format") - its
+// utm_ tracking part has | and : characters. Job-Room gets the link without tracking bits.
+export function jrLink(url: string): string {
+  try {
+    const u = new URL(url.trim())
+    for (const k of [...u.searchParams.keys()]) if (/^utm_/i.test(k) || k === 'applySourceOverride') u.searchParams.delete(k)
+    return u.toString().replace(/\?$/, '')
+  } catch { return url.trim() }
+}
 export function isJobLink(link: string | undefined, from?: 'company' | 'user'): boolean {
   if (!link) return false
   try { const u = new URL(/^https?:/i.test(link) ? link : 'https://' + link); if ((from === 'user' ? LIST_SEARCH : LIST_PAGE).test(u.pathname) || (/^\/(jobs|emplois|stellen)?\/?$/i.test(u.pathname) && /[?&](q|l|query|keywords?)=/i.test(u.search))) return false } catch { return false }
@@ -126,7 +135,7 @@ export function jobRoomEntry(a: Application): JobRoomEntry {
     business: a.company, street: a.street || split.street, streetNo: a.streetNo || split.streetNo, poBox: a.poBox ?? '',
     country: a.country || 'Schweiz', postal: a.postal || split.postal, city: a.city || split.city,
     contactPerson: person, email, phone,
-    jobTitle: a.role, link: a.link ?? '', linkIsJob: isJobLink(a.link, a.linkFrom) || (!!a.link && a.linkFrom === 'user'),   // 2026-11-05 owner: one of email or link is enough - a link the person pasted always counts
+    jobTitle: a.role, link: jrLink(a.link ?? ''), linkIsJob: isJobLink(a.link, a.linkFrom) || (!!a.link && a.linkFrom === 'user'),   // 2026-11-05 owner: one of email or link is enough - a link the person pasted always counts
     assigned: !!a.assigned, fullTime: (a.rate ?? 100) >= 100,
     result: r === 'négatif' ? 'Absage' : r === 'engagement' ? 'Anstellung' : r === 'entretien' ? 'Vorstellungsgespräch' : 'Noch offen',
   }

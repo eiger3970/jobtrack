@@ -120,12 +120,13 @@ export function fillJobRoom(d: FillPayload): Promise<string[]> {
 // that is open in JobTrack and closes itself. Clipboard / paste box only as a fallback.
 export const FILL_KEY = 'kworld_jobtrack_fill_next'
 export function bookmarklet(origin: string): string {
-  // 2026-12-02 owner: users tap the bookmark while still in JobTrack - it checks where it is first
-  const body = `(async()=>{const JR='https://www.job-room.ch/dashboard/job-seeker';
-if(!/(^|\\.)job-room\\.ch$/.test(location.hostname)){alert('Not Job-Room. Opening Job-Room...');const w0=open(JR,'_blank');if(!w0)location.href=JR;return}
-if(!document.querySelector('[id*="company.name"]')){alert('Tap +Enter first, then Job-Room fill.');return}
+  // 2026-12-02 owner: users tap the bookmark while still in JobTrack - it checks where it is first.
+  // Owner test: Firefox (iPhone) holds an alert behind its loading state and the page freezes - messages are drawn on the page instead (say)
+  const body = `(async()=>{const say=(h,c=1)=>{let n=document.getElementById('jt-say');if(!n){n=document.createElement('div');n.id='jt-say';document.body.appendChild(n)}n.style.cssText='position:fixed;left:12px;right:12px;top:calc(16px + env(safe-area-inset-top));z-index:2147483647;background:#03020a;color:#fff;font:600 17px/1.4 -apple-system,sans-serif;padding:16px;border:2px solid #ffb000;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.6)';n.style.pointerEvents=c?'auto':'none';n.innerHTML=h+(c?'<div style="margin-top:10px;color:#a0a0b0;font-size:14px">Tap to close</div>':'');n.onclick=()=>n.remove()};const JR='https://www.job-room.ch/dashboard/job-seeker';
+if(!/(^|\\.)job-room\\.ch$/.test(location.hostname)){const w0=open(JR,'jobroom');if(!w0)location.href=JR;else say('Not Job-Room. Opened Job-Room.');return}
+if(!document.querySelector('[id*="company.name"]')){say('First tap <b>the month</b> (JobTrack 1.3 says which), then <b>+ Enter</b>, then Job-Room fill.');return}
 const fill=${fillJobRoom.toString()};
-const done=async d=>{const m=await fill(d);alert((m.length?'Filled. Fix '+m.join(', ')+' -> Save.':'Filled. Check -> Save.')+'\\n\\nTHEN JobTrack: tap E̲n̲t̲e̲r̲e̲d̲ ̲i̲n̲ ̲J̲o̲b̲-̲R̲o̲o̲m̲');const sv=[...document.querySelectorAll('button')].filter(b=>/^\\s*(Save|Speichern|Enregistrer|Salva)\\s*$/i.test(b.textContent||'')).pop();if(sv)sv.scrollIntoView({behavior:'smooth',block:'center'});else scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})};
+const done=async d=>{const m=await fill(d);say((m.length?'Filled. Fix '+m.join(', ')+' -> Save.':'Filled. Check -> Save.')+'<br><br><b>THEN JobTrack: tap <u>Entered in Job-Room</u></b>',0);const sv=[...document.querySelectorAll('button')].filter(b=>/^\\s*(Save|Speichern|Enregistrer|Salva)\\s*$/i.test(b.textContent||'')).pop();if(sv)sv.scrollIntoView({behavior:'smooth',block:'center'});else scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})};
 let got=false;const on=e=>{if(e.origin!=='${origin}'||!e.data||!e.data.jobtrack||got)return;got=true;removeEventListener('message',on);done(e.data)};
 addEventListener('message',on);
 const w=open('${origin}/jobtrack_fill.html','jobtrackfill','width=360,height=200');
