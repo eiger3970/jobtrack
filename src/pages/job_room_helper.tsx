@@ -409,20 +409,23 @@ function PhoneFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string;
   const [used] = useState(() => { try { return !!localStorage.getItem('kworld_jobtrack_fill_used') } catch { return false } })
   const [copied, setCopied] = useState(false)
   const copy = () => { void navigator.clipboard?.writeText(bookmarklet(window.location.origin)).then(() => setCopied(true)).catch(() => {}) }
+  const fx = /FxiOS|CriOS|EdgiOS/.test(navigator.userAgent)
   const [copiedJob, setCopiedJob] = useState(false)
-  const copyJob = () => { let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ } if (d) void navigator.clipboard?.writeText(d).then(() => setCopiedJob(true)).catch(() => {}) }
+  const copyJob = () => { let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ } if (d) void navigator.clipboard?.writeText(d).then(() => { setCopiedJob(true); try { localStorage.setItem('kworld_jobtrack_fill_used', new Date().toISOString().slice(0, 10)) } catch { /* private mode */ } }).catch(() => {}) }   // 2026-12-02: the hand-over window never runs in Firefox/Chrome on iPhone, so the first copy counts as set up
   return <>
-    <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <a className={'jr-link' + (glow ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={onVisit}><b>Job-Room</b></a><b>:</b> {fmt('jr.pf.flow', { month: <b className="jr-month">{monthLabel}</b>, fill: fillName, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> })}</p>
+    {/* 2026-12-02 owner: on Firefox/Chrome (iPhone) the copy comes first - it sits inside 1.3 and glows, then Job-Room glows */}
+    {fx ? <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <button type="button" className={copiedJob ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={copyJob}>{copiedJob ? t('jr.pf.copied') : t('jr.pf.copyJob')}</button> -&gt; <a className={'jr-link' + (copiedJob ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={onVisit}><b>Job-Room</b></a><b>:</b> {fmt('jr.pf.flowFx', { month: <b className="jr-month">{monthLabel}</b>, fill: fillName, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> })}</p>
+    : <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <a className={'jr-link' + (glow ? ' jt-guidance-glow' : '')} href="https://www.job-room.ch/dashboard/job-seeker" target="_blank" rel="noopener noreferrer" onClick={onVisit}><b>Job-Room</b></a><b>:</b> {fmt('jr.pf.flow', { month: <b className="jr-month">{monthLabel}</b>, fill: fillName, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> })}</p>}
     {/* 2026-12-02 owner tested on Firefox (iPhone): its bookmarks don't run code the way Safari's do - send them to Safari, no guessed Firefox path */}
     {/* 2026-12-02 owner test: Firefox on the iPhone runs the bookmark, but the hand-over window can't reach Job-Room - so copy the job here, paste it into the bookmark's box */}
-    {/FxiOS|CriOS|EdgiOS/.test(navigator.userAgent) && <p className="jr-step" style={{ color: '#ffb000' }}>{t('jr.pf.thisBrowser')} <button type="button" className={copiedJob ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={copyJob}>{copiedJob ? t('jr.pf.copied') : t('jr.pf.copyJob')}</button> {t('jr.pf.pasteSteps')}</p>}
-    <details className="fd-fold jr-phonefill" open={!used}>
+    {/* 2026-12-02: Firefox/Chrome get the bookmark from the computer (Sync) - the Safari set-up is hidden there */}
+    {!fx && <details className="fd-fold jr-phonefill" open={!used}>
       <summary>{t('jr.pf.setup')}</summary>
       <ol className="jr-phonefill-steps">
         <li>{t('jr.pf.here')} <button type="button" className={copied ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={copy}>{copied ? t('jr.pf.copied') : t('jr.pf.copyCode')}</button></li>
         <li>{fmt('jr.pf.s2', { name: <b>Job-Room fill</b> })}</li>
         <li>{fmt('jr.pf.s3', { name: <b>Job-Room fill</b> })}</li>
       </ol>
-    </details>
+    </details>}
   </>
 }
