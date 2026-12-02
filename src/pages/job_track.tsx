@@ -33,10 +33,19 @@ import { aiFind } from '../lib/ai_find'
 import { readPackToken } from '../lib/credit_packs'
 
 // same lookup pattern as home.tsx's getString - English fallback, then the raw key, never a blank string.
+// 2026-12-02 owner: the Job-Room heading named in 1.3 shows in the language the user's Job-Room is in -
+// JobTrack in French or German decides; JobTrack in English follows the phone/browser (Italian, French, else German)
+const JR_PROOF = 'Nachweis der persönlichen Arbeitsbemühungen'
+function jrProof(lang: 'en' | 'de' | 'fr'): string {
+  const nav = typeof navigator === 'undefined' ? '' : (navigator.language || '').slice(0, 2)
+  const l = lang === 'en' ? nav : lang
+  return l === 'fr' ? "Preuves de recherches personnelles d'emploi" : l === 'it' ? 'Prova degli sforzi personali intrapresi per trovare lavoro' : JR_PROOF
+}
 function getString(key: string, lang: 'en' | 'de' | 'fr'): string {
   const entry = (jobTrackI18n as any).strings[key]
   if (!entry) return key
-  return entry[lang] ?? entry.en ?? key
+  const v = entry[lang] ?? entry.en ?? key
+  return typeof v === 'string' && v.includes(JR_PROOF) ? v.split(JR_PROOF).join(jrProof(lang)) : v
 }
 
 // Same idea, but for a pool of variants (encouragement text shouldn't repeat
