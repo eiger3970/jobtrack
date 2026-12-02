@@ -72,7 +72,7 @@ export function parseAd(text: string): ParsedAd {
   // in a work rate ("Ski Lift Operator 100%"), else the first line.
   const vacant = ls.findIndex(l => /Vacant since|Vakant seit|Vacant depuis|Ausgeschrieben seit|Publiée? le/i.test(l))
   const first = (vacant > 0 ? ls[vacant - 1] : undefined) ?? ls.find(l => /^\D.{2,80}\d{2,3}\s*%$/.test(l)) ?? ls[0] ?? ''
-  const role = isEmail ? em.role : first.replace(/\d{2,3}\s*(-\s*\d{2,3}\s*)?%/, '').replace(/\s+-?\s*$/, '').trim()
+  const role = isEmail ? em.role : first.replace(/\d{2,3}\s*(-\s*\d{2,3}\s*)?%/, '').replace(/\(\s*\)|\[\s*\]/g, '').replace(/\s+-?\s*$/, '').trim()   // 2026-12-02: 'Sleigh Pilot (100%)' left 'Sleigh Pilot ()' - empty brackets go too
 
   // "Company: Role" line (Job-Room repeats the title that way), else "Join the X team"
   let company = ''
