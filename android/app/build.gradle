@@ -7,7 +7,8 @@ android {
         applicationId "com.kworld.jobtrack"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // 2026-12-02: CI sets ANDROID_VERSION_CODE (100 + run number); local builds stay 1
+        versionCode((System.getenv("ANDROID_VERSION_CODE") ?: "1") as int)
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,8 +17,20 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // 2026-12-02 Google Play upload key: ~/.config/kworld/jobtrack_android/upload.jks (CI gets it from GitHub secrets)
+    signingConfigs {
+        if (System.getenv("ANDROID_KEYSTORE")) {
+            upload {
+                storeFile file(System.getenv("ANDROID_KEYSTORE"))
+                storePassword System.getenv("ANDROID_KEY_PASSWORD")
+                keyAlias "upload"
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("ANDROID_KEYSTORE")) signingConfig signingConfigs.upload
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

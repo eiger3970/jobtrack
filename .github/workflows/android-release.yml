@@ -1,0 +1,41 @@
+name: Android Release (Google Play .aab)
+
+# 2026-12-02: signed with the upload key (GitHub secrets ANDROID_UPLOAD_JKS_BASE64 + ANDROID_KEY_PASSWORD;
+# the key itself: ~/.config/kworld/jobtrack_android/). Google Play re-signs with its own app key.
+# The .aab is uploaded by hand in Play Console (Testing -> Closed testing) until a Play API key exists.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Web app + Capacitor sync
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+      - name: Build signed .aab
+        env:
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          echo "${{ secrets.ANDROID_UPLOAD_JKS_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          export ANDROID_VERSION_CODE=$((100 + ANDROID_VERSION_CODE))
+          cd android && chmod +x gradlew && ./gradlew bundleRelease --no-daemon -q
+          cp app/build/outputs/bundle/release/app-release.aab ../JobTrack.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JobTrack-aab
+          path: JobTrack.aab
