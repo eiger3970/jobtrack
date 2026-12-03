@@ -8,6 +8,7 @@ import { fillPayload, FILL_KEY, bookmarklet } from '../lib/jobroom_fill'
 import { rememberSeen, newlyFilled } from '../lib/jr_seen'
 import { useProKey, buyPro } from '../lib/pro'
 import { isApp, isAndroid } from '../lib/platform'
+import JobTrackReport from '../components/jobtrack_report'
 import { inAppFill, openJobRoomFill } from '../lib/jr_inapp'
 import { PRO_KEY, PRO_USD, PRO_SCOPE } from './job_track_pro'
 import { useWrongJobLinks, jrAdId } from '../lib/jr_check'
@@ -397,6 +398,8 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
       </div>
       {!mobile && !manual && !cleanupOnly && readyForForm && fillReady && <FillRate country="CH" t={t} />}
       {done === rows.length && <p className="jr-all">{ICON_CHECK}{t('jr.all')}</p>}
+      {/* 2026-12-03 owner: a report right where Job-Room filling can break */}
+      <JobTrackReport where={`Job-Room fill (${mobile ? 'phone' : 'computer'}${manual ? ', manual' : ''})`} t={t} />
 
     </div>
   )

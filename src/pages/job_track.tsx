@@ -22,6 +22,7 @@ import { linkFromHash, merge, dedupe, withBasics } from '../lib/jobtrack_sync'
 import { parseAd } from '../lib/ad_parse'
 import { planReminders } from '../lib/reminders'
 import { saveFile, stamp } from '../lib/save_file'
+import JobTrackReport from '../components/jobtrack_report'
 import { isApp } from '../lib/platform'
 import { createUXRecorder, UX_OPT_OUT_STORAGE, type UXReport } from '../lib/jobtrack_ux'
 declare const __BUILD_DATE__: string
@@ -1359,7 +1360,7 @@ export default function JobTrack() {
           {!diag && <div className="hover-info-zone"><div className="jt-ux-local"><label><input type="checkbox" checked={uxRecording} onChange={e => setLocalUXRecording(e.target.checked)} />{t('diag.on')}</label><button ref={hoverDiag} type="button" className="info-btn" aria-label={t('ux.local')} aria-expanded={showDiagInfo} onClick={() => setShowDiagInfo(v => !v)}>i</button></div>
           {showDiagInfo && <p className="jt-ux-info">{t('ux.localInfo')}</p>}</div>}
           {/* 2026-12-02 owner: where is the app version? - build time YYYYMMDDhhmm at the bottom of Settings, same on the website */}
-          <p className="jt-version">{t('settings.version')} {__BUILD_STAMP__}</p>
+          <p className="jt-version">{t('settings.version')} {__BUILD_STAMP__}</p>{/* 2026-12-03: report also in Settings, next to the version it sends */}<JobTrackReport where="Settings" t={t} />
           <div className="jt-notes-buttons"><button type="button" onClick={() => settingsDialogRef.current?.close()}>{t('close')}</button></div>
         </dialog>
 
@@ -1587,6 +1588,8 @@ export default function JobTrack() {
         </a>}
         {/* 2026-11-15 owner: Business Pro - job seekers stay free, businesses pay (website only) */}
         {!isApp() && <p className="jt-biz-link"><a href="/jobtrack/business" target="_blank" rel="noopener noreferrer">{t('biz.link')}</a></p>}
+        {/* 2026-12-03 owner: clear, easy problem reports - job offices change their pages */}
+        <JobTrackReport where="JobTrack main page" t={t} />
 
         <p className="jt-sponsor-privacy">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>

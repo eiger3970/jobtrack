@@ -1925,3 +1925,6 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jobtrack-page .jr-agov-tip { display: flex; gap: .6rem; align-items: center; margin: .5rem 0; padding: .5rem .7rem; border: 1px solid #00ff41; border-radius: 10px; color: #00ff41; }   /* 2026-12-02 AGOV pre-warning in 1.3 */
 .jobtrack-page .jr-agov-tip span { color: var(--star, #f0eeff); }
 .jobtrack-page .jr-agov-tip b { color: #00ff41; }
+/* 2026-12-03 owner: Problem? Send a report - easy to find, not loud */
+.jt-report { margin: .8rem 0; font-size: .85rem; text-align: center; }
+.jt-report a { color: #ffb000; text-decoration: underline; }
