@@ -600,6 +600,8 @@
 .orp-date { display: flex; gap: 0.4rem; align-items: center; position: relative; }
 .modal-content .orp-date input[type="text"] { margin: 0; flex: 1; }
 .orp-date-native { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; right: 0; bottom: 0; }
+/* 2026-12-03 owner: iPhone app, tap on the registration date did nothing - the iOS web view ignores showPicker() on a hidden input. Touch screens: the invisible native date field lies over the date and calendar button, so the tap opens the iOS date wheel directly. */
+@media (pointer: coarse) { .orp-date-native { left: 0; top: 0; right: auto; bottom: auto; width: 100%; height: 100%; pointer-events: auto; z-index: 2; font-size: 16px; } }
 .orp-date-btn { background: #1a1a2a; border: 1px solid #2a2a3a; border-radius: 6px; color: #00ff41; padding: 0.5rem; cursor: pointer; }
 .jr-flow { margin: 0.5rem 0 0; padding-left: 1.2rem; font-size: .85rem; color: #a0a0b0; display: flex; flex-direction: column; gap: 0.3rem; }
 .jr-flow b { color: #f0eeff; } .jr-flow .jr-month { color: #00ff41; }
