@@ -454,7 +454,6 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   else if (state === 'preview' && result) body = (<>
     <Done r={result} L={L} before={before ?? undefined} preview />
     <p className="jts-both">Computer, phone, app: any order. Changed your mind after Sync? One tap on Undo, on the main screen.</p>
-    <button type="button" className="btn btn-glow jts-sync-go" disabled={going} onClick={tapSync}>{going ? <><span className="jts-spin" /> Syncing</> : 'Sync'}</button>
   </>)
   else if (state === 'cleared') body = (
     <div className="jts-done">
@@ -520,6 +519,8 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     <div className="modal" onClick={close}>
       <div className="modal-content jts-panel" aria-label={title} onClick={e => e.stopPropagation()}>
         {state !== 'cleared' && state !== 'lost' && state !== 'undone' && !(phone && state === 'scan') && <SyncSteps phone={phone} step={shown} left={phone && shown === 2 && state === 'waiting' ? phoneLeft : null} check={state === 'preview' && !going} />}
+        {/* 2026-12-05 owner: "The sync button needs to glow, maybe move it under the top 4 symbols, as this is where the user is looking" */}
+        {state === 'preview' && result && shown >= 3 && <button type="button" className="btn btn-glow jt-guidance-glow jts-sync-go" disabled={going} onClick={tapSync}>{going ? <><span className="jts-spin" /> Syncing</> : 'Sync'}</button>}
                 {body}
         {(state === 'start' || state === 'scan' || state === 'done' || state === 'undone' || state === 'lost') && <Safety phone={phone} apps={apps} setApps={setApps} canUndo={state !== 'done'} onUndo={undo} />}
         {state !== 'cleared' && <>
