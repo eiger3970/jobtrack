@@ -5,7 +5,9 @@ import { type Application } from '../lib/orp'
 import { isApp } from '../lib/platform'
 import { ShieldLink, ShieldIcon } from '../components/security_shield'
 import SyncFlow from '../components/sync_flow'
-import { merge, baseOf, newRoom, newKey, linkFromHash, linkFromText, openLink, type Base, type MergeResult, type SyncLink } from '../lib/jobtrack_sync'
+import { merge, baseOf, key, newRoom, newKey, linkFromHash, linkFromText, openLink, type Base, type MergeResult, type SyncLink } from '../lib/jobtrack_sync'
+import { saveSnapshot, popSnapshot, snapshots, binRemoved, removedList, restoreRemoved, notePeer, peers, changedSince, ago, type Device, type DeviceKind } from '../lib/jobtrack_sync_safety'
+import { deviceId } from '../lib/ai_find'
 
 // 2026-10-14 owner: phone + desktop (also library computers) share one list.
 // Computer: Sync -> QR. Phone: Camera -> scan -> the page opens and syncs.
@@ -24,7 +26,13 @@ interface Props {
 // the list as it was right after this device's last sync (see merge rules)
 const BASE = 'kworld_jobtrack_sync_base'
 export function loadBase(): Base { try { return JSON.parse(localStorage.getItem(BASE) || '{}') } catch { return {} } }
+// this device's own copies of the jobs a sync deletes -> Removed (30 days)
+function mineRemoved(r: MergeResult, mine: Application[]): Application[] {
+  const k = new Set((r.removedApps ?? []).map(key))
+  return mine.filter(a => k.has(key(a)))
+}
 function keepBase(apps: Application[]) { try { localStorage.setItem(BASE, JSON.stringify(baseOf(apps))); localStorage.setItem(SYNC_AT, String(Date.now())) } catch { /* private mode */ } }
+function setBase(b: Base) { try { localStorage.setItem(BASE, JSON.stringify(b)) } catch { /* private mode */ } }
 // 2026-11-19 owner: a device that has not synced today reminds you before the Job-Room squares
 export const SYNC_AT = 'kworld_jobtrack_sync_at'
 export function lastSyncAt(): number { try { return Number(localStorage.getItem(SYNC_AT)) || 0 } catch { return 0 } }
@@ -48,27 +56,30 @@ const ICON_JOIN = <svg {...SV}><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 12h6
 const ICON_BOTH = <svg {...SV}><path d="M6 3v12M15 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M18 9a9 9 0 0 1-9 9" /></svg>   // git branch: both copies kept
 const ICON_MERGE = <svg {...SV}><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6 21V9a9 9 0 0 0 9 9" /></svg>   // git merge
 const ICON_BIN = <svg {...SV}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
-function Done({ r, L }: { r: MergeResult; L: Tx }) {
+// 2026-12-05 owner: preview before anything changes - the same picture with each device's count before -> after
+function Done({ r, L, before, preview }: { r: MergeResult; L: Tx; before?: { pc: number; phone: number }; preview?: boolean }) {
   // 2026-11-30 owner: "stick with standard git imagery" - merge, branch, commit icons. Earlier: "bottom left shows a weird Y 1" - the meaning was only a mouse hover; a short word now sits next to the count
   const chip = (icon: ReactNode, n: number, label: string, word: string) => <span className="jts-chip" title={label} aria-label={`${label}: ${n}`} role="img">{icon}<b>{n}</b><span className="jts-chip-word">{word}</span></span>
   return (
     <div className="jts-done">
-      <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · {r.apps.length}</p>
+      {preview && before
+        ? <p className="jts-done-title jts-preview-title">After sync: {r.apps.length} on both</p>
+        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · {r.apps.length}</p>}
       {/* 2026-11-10 owner: show the result with images - computer (blue) and phone (green), one arrow each way with its count. 2026-12-01 owner: computer left, phone right (arrows flipped in CSS) */}
       <div className="jts-xfer" role="img" aria-label={`${L('Sent from the computer to the phone', 'Vom Computer an das Telefon gesendet', "Envoyé de l'ordinateur au téléphone")}: ${r.fromComputer}. ${L('Sent from the phone to the computer', 'Vom Telefon an den Computer gesendet', "Envoyé du téléphone à l'ordinateur")}: ${r.fromPhone}`}>
-        <span className="jts-xfer-dev jts-xfer-pc"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg></span>
+        <span className="jts-xfer-dev jts-xfer-pc"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg>{before && <span className="jts-xfer-n">{before.pc} → {r.apps.length}</span>}</span>
         <span className="jts-xfer-arrows">
           {/* 2026-12-02 owner: computer -> phone row on top, phone -> computer on the bottom */}
           <span className={`jts-xfer-row${r.fromComputer ? '' : ' jts-xfer-zero'}`}><svg viewBox="0 0 48 12" width="64" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M46 6H4M10 1L4 6l6 5" /></svg><b>{r.fromComputer}</b></span>
           <span className={`jts-xfer-row${r.fromPhone ? '' : ' jts-xfer-zero'}`}><b>{r.fromPhone}</b><svg viewBox="0 0 48 12" width="64" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 6h42M38 1l6 5-6 5" /></svg></span>
         </span>
-        <span className="jts-xfer-dev jts-xfer-phone"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg></span>
+        <span className="jts-xfer-dev jts-xfer-phone"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>{before && <span className="jts-xfer-n">{before.phone} → {r.apps.length}</span>}</span>
       </div>
       <div className="jts-chips">
         {(r.joined ?? 0) > 0 && chip(ICON_JOIN, r.joined ?? 0, L('Duplicates joined (same job, date and company)', 'Doppelte zusammengelegt (gleiche Stelle, Datum, Firma)', 'Doublons réunis (même poste, date, entreprise)'), 'duplicates joined')}
         {(r.merged ?? 0) > 0 && chip(ICON_MERGE, r.merged ?? 0, L('Merged automatically (different details changed)', 'Automatisch zusammengeführt (verschiedene Angaben geändert)', 'Fusionné automatiquement (détails différents modifiés)'), 'merged (both devices changed it)')}
         {r.both > 0 && chip(ICON_BOTH, r.both, L('Kept both (changed on both)', 'Beide behalten (auf beiden geändert)', 'Gardé les deux (modifié des deux côtés)'), 'kept both copies')}
-        {r.removed > 0 && chip(ICON_BIN, r.removed, L('Deleted (deleted on one device)', 'Gelöscht (auf einem Gerät gelöscht)', 'Supprimé (supprimé sur un appareil)'), 'deleted (deleted on one device)')}
+        {r.removed > 0 && chip(ICON_BIN, r.removed, L('Deleted (deleted on one device)', 'Gelöscht (auf einem Gerät gelöscht)', 'Supprimé (supprimé sur un appareil)'), preview ? 'to Removed (deleted on the other device, restorable 30 days)' : 'moved to Removed (restorable 30 days)')}
       </div>
     </div>
   )
@@ -149,7 +160,7 @@ function Scanner({ L, onLink, onTimeout }: { L: Tx; onLink: (l: { room: string; 
         </button> : left === null && <button type="button" className="jts-cam-q" onClick={() => setHelp(true)} aria-label={L('Help', 'Hilfe', 'Aide')}>?</button>}</div>
 }
 
-type State = 'start' | 'scan' | 'waiting' | 'syncing' | 'done' | 'lost' | 'cleared'
+type State = 'start' | 'scan' | 'waiting' | 'syncing' | 'preview' | 'done' | 'lost' | 'cleared' | 'undone'
 const onPhone = () => isApp() || /iPhone|iPod|Android/i.test(navigator.userAgent)
 
 // 2026-10-14 owner: library computer -> sync to the phone, then clear it.
@@ -194,9 +205,10 @@ const STEP_IC = [
   'M4 9h13l-4-4M20 15H7l4 4',                                                   // both ways
   'M5 12.5l4.5 4.5L19 7.5',                                                     // done
 ]
-const STEP_TXT = ['Scan', 'Link', 'Send', 'Synced']
+const STEP_TXT = ['Scan', 'Link', 'Check', 'Synced']
 // what this machine is doing now, per step
-function nowLine(phone: boolean, step: number, left: number | null) {
+function nowLine(phone: boolean, step: number, left: number | null, check = false) {
+  if (step === 3 && check) return phone ? 'Phone: check the result, then tap Sync' : 'Computer: check the result, then click Sync (or tap Sync on the phone)'
   if (step === 1) return phone ? 'Phone: scan the QR on the computer' : 'Computer: waiting for the phone to scan this QR'
   if (step === 2) return phone ? `Phone: linking to the computer${left !== null ? ` - ${left} s` : ''}` : 'Computer: phone linked, waiting for its jobs'
   if (step === 3) return phone ? 'Phone: jobs sent, the computer is merging' : 'Computer: merging both lists, sending them back'
@@ -213,7 +225,7 @@ function useHeldStep(target: number) {
   }, [target, shown])
   return shown
 }
-function SyncSteps({ phone, step, left }: { phone: boolean; step: number; left: number | null }) {
+function SyncSteps({ phone, step, left, check }: { phone: boolean; step: number; left: number | null; check?: boolean }) {
   return (
     <div className="jts-steps" role="status" aria-live="polite">
       <ol>{STEP_TXT.map((label, i) => {
@@ -223,7 +235,36 @@ function SyncSteps({ phone, step, left }: { phone: boolean; step: number; left: 
           <span className="jts-step-txt">{label}</span>
         </li>
       })}</ol>
-      <p className="jts-now">{step < 4 && <span className="jts-spin" />}{nowLine(phone, step, left)}</p>
+      <p className="jts-now">{step < 4 && !check && <span className="jts-spin" />}{nowLine(phone, step, left, check)}</p>
+    </div>
+  )
+}
+
+// 2026-12-05 owner: "not knowing what device to first sync and the fear of losing data" - which devices this one
+// synced with and when (amber after a day), its own unsynced changes, Undo, and the Removed list (30 days)
+const KIND_NAME: Record<DeviceKind, string> = { computer: 'Computer', phone: 'Phone browser', app: 'App' }
+function Safety({ phone, apps, setApps, canUndo, onUndo }: { phone: boolean; apps: Application[]; setApps: (a: Application[]) => void; canUndo: boolean; onUndo: () => void }) {
+  const [open, setOpen] = useState(false)
+  const [, redraw] = useState(0)
+  const here = phone ? (isApp() ? 'This app' : 'This phone browser') : 'This computer'
+  const at = lastSyncAt()
+  const changed = changedSince(apps, loadBase())
+  const list = Object.values(peers()).sort((x, y) => y.at - x.at)
+  const snaps = snapshots()
+  const bin = removedList(apps)
+  const old = (t: number) => Date.now() - t > 864e5
+  return (
+    <div className="jts-safety">
+      <p className={changed > 0 ? 'jts-safety-amber' : ''}><b>{here}:</b> {at ? `last sync ${ago(at)}` : 'never synced'}{changed > 0 ? ` · ${changed} ${changed === 1 ? 'change' : 'changes'} not synced yet` : ''}</p>
+      {list.map((d, i) => <p key={i} className={old(d.at) ? 'jts-safety-amber' : ''}><b>{KIND_NAME[d.kind] ?? 'Device'}:</b> synced with this one {ago(d.at)}{old(d.at) ? ' - sync it too' : ''}</p>)}
+      {canUndo && snaps.length > 0 && <button type="button" className="btn-secondary jts-undo" onClick={onUndo}>Undo last sync ({ago(snaps[snaps.length - 1].at)})</button>}
+      {bin.length > 0 && <>
+        <button type="button" className="btn-secondary jts-undo" aria-expanded={open} onClick={() => setOpen(o => !o)}>Removed by sync ({bin.length})</button>
+        {open && <ul className="jts-bin">{bin.map(r => <li key={`${r.at}-${r.app.id}`}>
+          <span>{r.app.company || '?'} · {r.app.role || '?'} · {r.app.date} <small>({ago(r.at)})</small></span>
+          <button type="button" className="btn-secondary" onClick={() => { setApps(restoreRemoved(r, apps)); redraw(n => n + 1) }}>Restore</button>
+        </li>)}</ul>}
+      </>}
     </div>
   )
 }
@@ -238,9 +279,9 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   useEffect(() => { if (hashLink) history.replaceState(null, '', window.location.pathname) }, [hashLink])
   const phone = hashLink !== null || onPhone() || (import.meta.env.DEV && /^#preview=sync(phone|lost|scan)$/.test(window.location.hash))
   const [link, setLink] = useState<{ room: string; key: string } | null>(() => hashLink ?? (phone ? null : { room: newRoom(), key: newKey() }))
-  const [state, setState] = useState<State>(import.meta.env.DEV && window.location.hash === '#preview=synclost' ? 'lost' : import.meta.env.DEV && window.location.hash === '#preview=syncdone' ? 'done' : hashLink ? 'waiting' : phone ? 'scan' : 'start')
+  const [state, setState] = useState<State>(import.meta.env.DEV && window.location.hash === '#preview=synclost' ? 'lost' : import.meta.env.DEV && window.location.hash === '#preview=syncdone' ? 'done' : import.meta.env.DEV && window.location.hash === '#preview=synccheck' ? 'preview' : hashLink ? 'waiting' : phone ? 'scan' : 'start')
   const [qr, setQr] = useState('')
-  const [result, setResult] = useState<MergeResult | null>(() => (import.meta.env.DEV && window.location.hash === '#preview=syncdone' ? ({ apps: new Array(35).fill(null), fromPhone: 0, fromComputer: 35, both: 0, removed: 0, joined: 0, merged: 0 } as unknown as MergeResult) : null))
+  const [result, setResult] = useState<MergeResult | null>(() => (import.meta.env.DEV && window.location.hash === '#preview=synccheck' ? ({ apps: new Array(26).fill(null), fromPhone: 3, fromComputer: 0, both: 0, removed: 1, joined: 0, merged: 2 } as unknown as MergeResult) : import.meta.env.DEV && window.location.hash === '#preview=syncdone' ? ({ apps: new Array(35).fill(null), fromPhone: 0, fromComputer: 35, both: 0, removed: 0, joined: 0, merged: 0 } as unknown as MergeResult) : null))
   const [attempt, setAttempt] = useState(0)
   // 2026-11-30 owner: "phone shows a tick, desktop shows no confirmation" - both screens now show the same 4 steps and what
   // this machine is doing right now; the phone counts down its 25 s wait
@@ -270,6 +311,44 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   // fresh values inside the socket callbacks
   const appsRef = useRef(apps); appsRef.current = apps
   const quotaRef = useRef(quota); quotaRef.current = quota
+  // 2026-12-05 owner (sync fear): the computer works out the result and BOTH screens show it first; nothing changes
+  // until Sync is tapped on either device. Before applying, each device snapshots its list (Undo) and puts the jobs
+  // the sync deletes into Removed.
+  const me: Device = { id: deviceId(), kind: (phone ? (isApp() ? 'app' : 'phone') : 'computer') as DeviceKind }
+  const linkRef = useRef<SyncLink | null>(null)
+  const pending = useRef<{ r: MergeResult; body: any } | null>(null)
+  const [before, setBefore] = useState<{ pc: number; phone: number } | null>(import.meta.env.DEV && window.location.hash === '#preview=synccheck' ? { pc: 23, phone: 26 } : null)
+  const [going, setGoing] = useState(false)
+  const [undoneN, setUndoneN] = useState(0)
+  // computer: apply the pending result and send it to the phone
+  function applyHere() {
+    const p = pending.current
+    if (!p) return
+    pending.current = null
+    const { r, body } = p
+    saveSnapshot(appsRef.current, loadBase())
+    binRemoved(mineRemoved(r, appsRef.current))
+    setApps(r.apps); keepBase(r.apps)
+    if (!quotaRef.current && body.quota) setQuota(body.quota)
+    adoptProfile(body.profile)
+    notePeer(body.device)
+    void linkRef.current?.send('result', { r, quota: quotaRef.current ?? body.quota ?? null, profile: readKey(ORP_PROFILE), device: me })
+    setResult(r); setState('done')
+    try { sessionStorage.setItem(SYNCED_KEY, JSON.stringify({ at: Date.now(), n: r.apps.length })) } catch { /* private mode */ }
+  }
+  function tapSync() {
+    if (!phone) { applyHere(); return }
+    setGoing(true)
+    void linkRef.current?.send('go', {})
+    // no answer within 15 s: say so - nothing changed on this phone
+    setTimeout(() => setState(s => (s === 'preview' ? 'lost' : s)), 15000)
+  }
+  function undo() {
+    const snap = popSnapshot()
+    if (!snap) return
+    setApps(snap.apps); setBase(snap.base)
+    setUndoneN(snap.apps.length); setState('undone')
+  }
 
   // the QR always points at the website, also when shown in the app
   const url = link ? `https://kworld.space/jobtrack#sync=${link.room}&e=${link.key}` : ''
@@ -285,34 +364,40 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     let l: SyncLink | null = null, sent = false, gone = false, retry: ReturnType<typeof setTimeout> | undefined
     const role = phone ? 'phone' : 'computer'
     // phone: no answer within 25 s -> say so, offer to try again
-    const timer = phone ? setTimeout(() => { if (!gone) setState(s => (s === 'done' ? s : 'lost')) }, 25000) : undefined
+    const timer = phone ? setTimeout(() => { if (!gone) setState(s => (s === 'done' || s === 'preview' || s === 'undone' ? s : 'lost')) }, 25000) : undefined
     openLink(link.room, link.key, role, {
       open: () => {},
       // computer: the relay closes idle sockets - reconnect quietly, the QR stays valid; the countdown decides when to give up
-      lost: () => { if (!phone) { if (!gone) retry = setTimeout(() => setAttempt(n => n + 1), 1000) } else setState(s => (s === 'done' || s === 'cleared' ? s : 'lost')) },
+      lost: () => { if (!phone) { if (!gone) retry = setTimeout(() => setAttempt(n => n + 1), 1000) } else setState(s => (s === 'done' || s === 'cleared' || s === 'undone' ? s : 'lost')) },
       peers: n => {
         if (n >= 2) setLinked(true)
         if (phone && n >= 2 && !sent && l) {
           sent = true
           setState('syncing')
-          void l.send('list', { apps: appsRef.current, base: loadBase(), quota: quotaRef.current, profile: readKey(ORP_PROFILE) })
+          void l.send('list', { apps: appsRef.current, base: loadBase(), quota: quotaRef.current, profile: readKey(ORP_PROFILE), device: me })
         }
       },
       msg: (kind, body) => {
         if (!phone && kind === 'list') {
-          setState('syncing')
           const r = merge(appsRef.current, loadBase(), body.apps ?? [], body.base ?? {})
-          setApps(r.apps); keepBase(r.apps)
-          if (!quotaRef.current && body.quota) setQuota(body.quota)
-          adoptProfile(body.profile)
-          void l?.send('result', { r, quota: quotaRef.current ?? body.quota ?? null, profile: readKey(ORP_PROFILE) })
-          setResult(r); setState('done')
-          try { sessionStorage.setItem(SYNCED_KEY, JSON.stringify({ at: Date.now(), n: r.apps.length })) } catch { /* private mode */ }
+          pending.current = { r, body }
+          const b = { pc: appsRef.current.length, phone: (body.apps ?? []).length }
+          setBefore(b); setResult(r); setState('preview')
+          void l?.send('preview', { r, before: b })
+        }
+        if (!phone && kind === 'go') applyHere()
+        if (phone && kind === 'preview') {
+          const r: MergeResult = body.r
+          if (r.apps.length === 0 && appsRef.current.length === 0) { setState('lost'); return }
+          setBefore(body.before); setResult(r); setState('preview')
         }
         if (phone && kind === 'result') {
           const r: MergeResult = body.r
           // 2026-11-10 owner: a first scan showed "Synced" with 0 jobs and the next scans found them - an empty answer to an empty phone is not a success, offer the retry instead
           if (r.apps.length === 0 && appsRef.current.length === 0) { setState('lost'); return }
+          saveSnapshot(appsRef.current, loadBase())
+          binRemoved(mineRemoved(r, appsRef.current))
+          notePeer(body.device)
           setApps(r.apps); keepBase(r.apps)
           if (!quotaRef.current && body.quota) setQuota(body.quota)
           adoptProfile(body.profile)
@@ -322,9 +407,9 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
       },
     }).then(x => {
       if (gone) { x.close(); return }
-      l = x
+      l = x; linkRef.current = x
     }).catch(() => { if (phone) setState('lost'); else if (!gone) retry = setTimeout(() => setAttempt(n => n + 1), 2000) })
-    return () => { gone = true; clearTimeout(timer); clearTimeout(retry); l?.close() }
+    return () => { gone = true; clearTimeout(timer); clearTimeout(retry); l?.close(); if (linkRef.current === l) linkRef.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [link, attempt])
 
@@ -347,12 +432,24 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   const title = phone ? L('Sync with the computer', 'Mit dem Computer synchronisieren', "Synchroniser avec l'ordinateur") : L('Sync with your phone', 'Mit dem Telefon synchronisieren', 'Synchroniser avec votre téléphone')
   // 2026-11-30 owner: "message needs to appear longer than a nanosecond" - link and send take milliseconds, so the bar
   // moves on one step at a time, each step stays at least STEP_MS on screen; the result box waits for the last step
-  const target = state === 'done' ? 4 : state === 'syncing' ? 3 : linked || (phone && state === 'waiting') ? 2 : 1
+  const target = state === 'done' ? 4 : state === 'syncing' || state === 'preview' ? 3 : linked || (phone && state === 'waiting') ? 2 : 1
   const shown = useHeldStep(target)
   const holding = shown < 4
 
   let body
-  if (state === 'cleared') body = (
+  if (state === 'undone') body = (
+    <div className="jts-done">
+      <p className="jts-done-title">Undone on this {phone ? (isApp() ? 'app' : 'phone') : 'computer'}: back to {undoneN} jobs</p>
+      <p className="jts-safety-note">The other device keeps the synced list. The next sync brings both together again - nothing is deleted by it.</p>
+    </div>
+  )
+  else if (state === 'preview' && shown < 3) body = null
+  else if (state === 'preview' && result) body = (<>
+    <Done r={result} L={L} before={before ?? undefined} preview />
+    <p className="jts-both">Any order. Nothing is lost: every sync can be undone.</p>
+    <button type="button" className="btn btn-glow jts-sync-go" disabled={going} onClick={tapSync}>{going ? <><span className="jts-spin" /> Syncing</> : 'Sync'}</button>
+  </>)
+  else if (state === 'cleared') body = (
     <div className="jts-done">
       <p className="jts-done-title">{L('This computer is clear', 'Dieser Computer ist leer', 'Cet ordinateur est vidé')}</p>
       <p>{L('Your list is on your phone. Last step: close this browser window.', 'Ihre Liste ist auf Ihrem Telefon. Letzter Schritt: dieses Browserfenster schliessen.', 'Votre liste est sur votre téléphone. Dernière étape: fermez cette fenêtre du navigateur.')}</p>
@@ -361,6 +458,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   else if (state === 'done' && holding) body = null   // the steps finish on screen first
   else if (state === 'done' && result) body = (<>
     <Done r={result} L={L} />
+    {snapshots().length > 0 && <button type="button" className="btn-secondary jts-undo" onClick={undo}>Undo this sync on this {phone ? (isApp() ? 'app' : 'phone') : 'computer'}</button>}
     {phone && hashLink && !isApp() && <p className="jts-app-line">{L('This synced the browser. Using the JobTrack app? Sync from inside the app.', 'Synchronisiert wurde der Browser. JobTrack-App? In der App synchronisieren.', "Le navigateur est synchronisé. Vous utilisez l'app JobTrack\u202f? Synchronisez depuis l'app.")}</p>}
     {!phone && <div className="jts-shared">
       <p className="jts-step">{L('Shared or library computer? Clear it now:', 'Fremder oder Bibliotheks-Computer? Jetzt leeren:', 'Ordinateur partagé ou de bibliothèque? Videz-le maintenant:')}</p>
@@ -400,7 +498,8 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
         <svg viewBox="0 0 24 24" fill="none" stroke="#00ff41" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M9 8V6h2M15 8V6h-2M9 14v2h2M15 14v2h-2M10 11h4" /></svg>
       </div>
     {/* 2026-12-01 owner: users must know sync goes both ways - the newer phone updates the computer too (two-way arrow above + this line) */}
-    <p className="jts-both">{L('Both ways: the phone updates the computer, the computer updates the phone.', 'In beide Richtungen: das Telefon aktualisiert den Computer, der Computer das Telefon.', "Dans les deux sens\u202f: le téléphone met à jour l'ordinateur, l'ordinateur met à jour le téléphone.")}</p>
+    {/* 2026-12-05 owner: sync fear - say order does not matter and nothing is lost */}
+    <p className="jts-both">Both ways, any order. Nothing is lost: you see the result before anything changes, and every sync can be undone.</p>
     <div className="jts-qr-wrap">{qr ? <img className="jts-qr" src={qr} alt={L('QR code to sync', 'QR-Code zum Synchronisieren', 'Code QR pour synchroniser')} /> : <div className="jts-qr" />}{deskLeft !== null && state !== 'syncing' && <button type="button" className="jts-cam-timer" onClick={() => { deskEnd.current = Date.now() + 30000; setDeskLeft(null) }} aria-label={L('QR code closes soon. Click for more time.', 'QR-Code schliesst bald. Klicken für mehr Zeit.', "Le code QR se ferme bientôt. Cliquez pour plus de temps.")}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>0:{String(deskLeft).padStart(2, '0')}</button>}</div>
     <p className="jts-qr-line"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#00ff41" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M9 8V6h2M15 8V6h-2M9 14v2h2M15 14v2h-2M10 11h4" /></svg><span><span className="jts-dev-phone">{L('Phone:', 'Telefon:', 'Téléphone\u202f:')}</span> {L('scan this QR code', 'diesen QR-Code scannen', 'scannez ce code QR')}</span></p>
     {/* 2026-11-16 owner: the iPhone Camera opens Safari, so the app was never synced - app users scan from inside the app */}
@@ -413,8 +512,9 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   return (
     <div className="modal" onClick={close}>
       <div className="modal-content jts-panel" aria-label={title} onClick={e => e.stopPropagation()}>
-        {state !== 'cleared' && state !== 'lost' && !(phone && state === 'scan') && <SyncSteps phone={phone} step={shown} left={phone && shown === 2 && state === 'waiting' ? phoneLeft : null} />}
+        {state !== 'cleared' && state !== 'lost' && state !== 'undone' && !(phone && state === 'scan') && <SyncSteps phone={phone} step={shown} left={phone && shown === 2 && state === 'waiting' ? phoneLeft : null} check={state === 'preview' && !going} />}
                 {body}
+        {(state === 'start' || state === 'scan' || state === 'done' || state === 'undone' || state === 'lost') && <Safety phone={phone} apps={apps} setApps={setApps} canUndo={state !== 'done'} onUndo={undo} />}
         {state !== 'cleared' && <>
           {/* 2026-10-14 owner: same picture as /transfer - shared component, relay variant */}
           <p className="jts-private"><ShieldLink topic="transfers" iconOnly className="jts-private-link"><ShieldIcon size={22} />{L('Private and secure', 'Privat und sicher', 'Privé et sécurisé')}</ShieldLink></p>

@@ -36,7 +36,8 @@ export function withBasics<T extends Application>(a: T): T {
   return BASIC.every(k => typeof o[k] === 'string') ? a : { ...a, ...Object.fromEntries(BASIC.map(k => [k, typeof o[k] === 'string' ? o[k] : o[k] == null ? '' : String(o[k])])) }
 }
 
-export interface MergeResult { apps: Application[]; fromPhone: number; fromComputer: number; both: number; removed: number; merged: number; joined: number }
+// removedApps: the jobs this sync deletes (deleted on the other device) - each device puts its own copy in Removed
+export interface MergeResult { apps: Application[]; fromPhone: number; fromComputer: number; both: number; removed: number; merged: number; joined: number; removedApps?: Application[] }
 
 // the entry as it was at the last sync (key() is sorted [field, value] pairs)
 function unkey(k: string | undefined): Record<string, unknown> | null {
@@ -79,6 +80,7 @@ export function merge(pc: Application[], pcBase: Base, phone: Application[], pho
   const ids = [...new Set([...P.keys(), ...Q.keys()])]
   const out: Application[] = []
   let fromPhone = 0, fromComputer = 0, both = 0, removed = 0, merged = 0
+  const removedApps: Application[] = []
   let nextId = Math.max(Date.now(), ...ids) + 1
   for (const id of ids) {
     const p = P.get(id), q = Q.get(id)
@@ -101,15 +103,15 @@ export function merge(pc: Application[], pcBase: Base, phone: Application[], pho
       }
     } else if (p) {
       // the phone had it and deleted it, the computer didn't touch it -> gone
-      if (id in phoneBase && !pChanged) removed++
+      if (id in phoneBase && !pChanged) { removed++; removedApps.push(p) }
       else { out.push(p); if (!(id in phoneBase)) fromComputer++ }
     } else if (q) {
-      if (id in pcBase && !qChanged) removed++
+      if (id in pcBase && !qChanged) { removed++; removedApps.push(q) }
       else { out.push(q); if (!(id in pcBase)) fromPhone++ }
     }
   }
   const d = dedupe(out)
-  return { apps: d.apps, fromPhone, fromComputer, both, removed, merged, joined: d.joined }
+  return { apps: d.apps, fromPhone, fromComputer, both, removed, merged, joined: d.joined, removedApps }
 }
 
 // 2026-10-14 owner: "merging could cause a big mess of 35 hard to find job duplicates

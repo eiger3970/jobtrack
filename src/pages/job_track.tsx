@@ -383,7 +383,7 @@ export default function JobTrack() {
   // 2026-10-14: phone + computer sync - the phone arrives from the QR with #sync=
   // prerender has no navigator - counts as a computer there
   const phoneDevice = isApp() || (typeof navigator !== 'undefined' && /iPhone|iPod|Android/i.test(navigator.userAgent))
-  const [syncOpen, setSyncOpen] = useState(() => linkFromHash() !== null || (import.meta.env.DEV && /^#preview=sync(phone|lost|scan|done)?$/.test(window.location.hash)))
+  const [syncOpen, setSyncOpen] = useState(() => linkFromHash() !== null || (import.meta.env.DEV && /^#preview=sync(phone|lost|scan|done|check)?$/.test(window.location.hash)))
   useEffect(() => { const on = () => setSyncOpen(true); window.addEventListener('jt-open-sync', on); return () => window.removeEventListener('jt-open-sync', on) }, [])   // 2026-11-19 the Job-Room panel's "Sync first" line
   // 2026-11-10 owner: first launch of the installed app = welcome popup, "tap here to import or sync existing data" (QR sync only)
   const WELCOME_STORAGE = 'kworld_jobtrack_welcome_seen'

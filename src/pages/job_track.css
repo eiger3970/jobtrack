@@ -1930,3 +1930,16 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 /* 2026-12-03 owner: Problem? Send a report - easy to find, not loud */
 .jt-report { margin: .8rem 0; font-size: .85rem; text-align: center; }
 .jt-report a { color: #ffb000; text-decoration: underline; }
+/* 2026-12-05 owner: sync fear - preview counts, Sync button, Undo, device list, Removed */
+.jts-xfer-dev { display: inline-flex; flex-direction: column; align-items: center; gap: .2rem; }
+.jts-xfer-n { font-size: .85rem; color: #f0eeff; white-space: nowrap; }
+.jts-preview-title { color: #f0eeff; }
+.btn.jts-sync-go { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; margin: .2rem 0 .6rem; font-size: 1.1rem; }
+.jts-undo { display: block; width: 100%; margin: .4rem 0; }
+.jts-safety { border-top: 1px solid #2a2a3a; margin-top: .8rem; padding-top: .6rem; font-size: .88rem; color: #c8c6d8; }
+.jts-safety p { margin: 0 0 .3rem; }
+.jts-safety-amber { color: #f5a524; }
+.jts-safety-note { color: #c8c6d8; font-size: .9rem; margin: 0; }
+.jts-bin { list-style: none; margin: .3rem 0 0; padding: 0; }
+.jts-bin li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .3rem 0; border-bottom: 1px solid #2a2a3a; }
+.jts-bin li span { min-width: 0; overflow-wrap: anywhere; }
