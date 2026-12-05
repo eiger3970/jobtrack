@@ -207,7 +207,8 @@ const STEP_IC = [
   'M4 9h13l-4-4M20 15H7l4 4',                                                   // both ways
   '',   // done: <DoubleTick /> (two paths, see SyncSteps)
 ]
-const DoubleTick = () => <><path d="M7 11l4 4L20.5 5.5" opacity=".45" /><path d="M3 14l4 4L16.5 8.5" /></>
+// 2026-12-05 owner picked C: back tick dimmed, offset sideways at the same height
+const DoubleTick = () => <><path d="M8 12.5l4.5 4.5L23 6.5" opacity=".45" /><path d="M1 12.5l4.5 4.5L16 6.5" /></>
 const STEP_TXT = ['Scan', 'Link', 'Check', 'Synced']
 // what this machine is doing now, per step
 function nowLine(phone: boolean, step: number, left: number | null, check = false) {
