@@ -382,7 +382,10 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
           const r = merge(appsRef.current, loadBase(), body.apps ?? [], body.base ?? {})
           pending.current = { r, body }
           const b = { pc: appsRef.current.length, phone: (body.apps ?? []).length }
-          setBefore(b); setResult(r); setState('preview')
+          setBefore(b); setResult(r)
+          // an older app/page (no device in its list) waits for 'result' only: sync at once, still with snapshot + Removed here
+          if (!body.device) { applyHere(); return }
+          setState('preview')
           void l?.send('preview', { r, before: b })
         }
         if (!phone && kind === 'go') applyHere()
