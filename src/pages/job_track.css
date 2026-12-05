@@ -1951,3 +1951,7 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jts-panel .jts-chip-word { margin-left: .3rem; }
 .jts-panel .jts-chip svg { flex-shrink: 0; }   /* bin icon kept full size when its line wraps */
 .jts-panel .jts-shared .btn, .jts-panel .jts-shared .btn-secondary, .jts-panel .jts-step { font-size: .9rem; }
+/* 2026-12-05 owner: "Check glow is too fast and off, users will miss it" - slow 3 s pulse that never goes dark */
+.jts-steps li.now .jts-step-ic { animation: jts-step-glow 3s ease-in-out infinite; }
+@keyframes jts-step-glow { 0%, 100% { box-shadow: 0 0 8px 1px rgba(255,176,32,.45); } 50% { box-shadow: 0 0 20px 6px rgba(255,176,32,.85); } }
+@media (prefers-reduced-motion: reduce) { .jts-steps li.now .jts-step-ic { animation: none; box-shadow: 0 0 12px 3px rgba(255,176,32,.6); } }

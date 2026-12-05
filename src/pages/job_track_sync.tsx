@@ -66,7 +66,7 @@ function Done({ r, L, before, preview }: { r: MergeResult; L: Tx; before?: { pc:
     <div className="jts-done">
       {preview && before
         ? <p className="jts-done-title jts-preview-title">After sync: Total {r.apps.length} jobs on both</p>
-        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 12.5l4.5 4.5L15 7.5M10.5 16.5l.5.5L22.5 7.5" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · Total {r.apps.length} jobs</p>}
+        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 13l4 4L14 7M9 13l4 4L23 7" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · Total {r.apps.length} jobs</p>}
       {/* 2026-11-10 owner: show the result with images - computer (blue) and phone (green), one arrow each way with its count. 2026-12-01 owner: computer left, phone right (arrows flipped in CSS) */}
       <div className="jts-xfer" role="img" aria-label={`${L('Sent from the computer to the phone', 'Vom Computer an das Telefon gesendet', "Envoyé de l'ordinateur au téléphone")}: ${r.fromComputer}. ${L('Sent from the phone to the computer', 'Vom Telefon an den Computer gesendet', "Envoyé du téléphone à l'ordinateur")}: ${r.fromPhone}`}>
         <span className="jts-xfer-dev jts-xfer-pc"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg>{before && <span className="jts-xfer-n">Total {before.pc} → {r.apps.length}</span>}</span>
@@ -205,7 +205,7 @@ const STEP_IC = [
   'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2', // QR
   'M9 15l6-6M8 11l-2 2a3 3 0 0 0 4 4l2-2M16 13l2-2a3 3 0 0 0-4-4l-2 2',       // link
   'M4 9h13l-4-4M20 15H7l4 4',                                                   // both ways
-  'M1.5 12.5l4.5 4.5L15 7.5M10.5 16.5l.5.5L22.5 7.5',                                     // done: two ticks (owner 2026-12-05)
+  'M1 13l4 4L14 7M9 13l4 4L23 7',                                     // done: two ticks (owner 2026-12-05)
 ]
 const STEP_TXT = ['Scan', 'Link', 'Check', 'Synced']
 // what this machine is doing now, per step
@@ -450,7 +450,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   else if (state === 'preview' && shown < 3) body = null
   else if (state === 'preview' && result) body = (<>
     <Done r={result} L={L} before={before ?? undefined} preview />
-    <p className="jts-both">Any order. Nothing is lost: every sync can be undone.</p>
+    <p className="jts-both">Computer, phone, app: any order. Nothing is lost: every sync can be undone.</p>
     <button type="button" className="btn btn-glow jts-sync-go" disabled={going} onClick={tapSync}>{going ? <><span className="jts-spin" /> Syncing</> : 'Sync'}</button>
   </>)
   else if (state === 'cleared') body = (
@@ -503,7 +503,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
       </div>
     {/* 2026-12-01 owner: users must know sync goes both ways - the newer phone updates the computer too (two-way arrow above + this line) */}
     {/* 2026-12-05 owner: sync fear - say order does not matter and nothing is lost */}
-    <p className="jts-both">Both ways, any order. Nothing is lost: you see the result before anything changes, and every sync can be undone.</p>
+    <p className="jts-both">Computer, phone, app: sync them in any order, as often as you like. Nothing is lost: you see the result before anything changes, and every sync can be undone.</p>
     <div className="jts-qr-wrap">{qr ? <img className="jts-qr" src={qr} alt={L('QR code to sync', 'QR-Code zum Synchronisieren', 'Code QR pour synchroniser')} /> : <div className="jts-qr" />}{deskLeft !== null && state !== 'syncing' && <button type="button" className="jts-cam-timer" onClick={() => { deskEnd.current = Date.now() + 30000; setDeskLeft(null) }} aria-label={L('QR code closes soon. Click for more time.', 'QR-Code schliesst bald. Klicken für mehr Zeit.', "Le code QR se ferme bientôt. Cliquez pour plus de temps.")}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>0:{String(deskLeft).padStart(2, '0')}</button>}</div>
     <p className="jts-qr-line"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#00ff41" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M9 8V6h2M15 8V6h-2M9 14v2h2M15 14v2h-2M10 11h4" /></svg><span><span className="jts-dev-phone">{L('Phone:', 'Telefon:', 'Téléphone\u202f:')}</span> {L('scan this QR code', 'diesen QR-Code scannen', 'scannez ce code QR')}</span></p>
     {/* 2026-11-16 owner: the iPhone Camera opens Safari, so the app was never synced - app users scan from inside the app */}
