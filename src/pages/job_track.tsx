@@ -15,6 +15,7 @@ import OrpPanel from './orp_panel'
 import JobSaveBookmark from './job_save_bookmark'
 import { TapCount, KeyCount, SegSteps } from './find_details'
 import JobTrackSync, { clearComputer, SyncUndoLine } from './job_track_sync'
+import { readProfile, adoptProfileFields } from '../lib/jobtrack_sync_safety'
 import { FILL_KEY } from '../lib/jobroom_fill'
 import { nextQuoteIndex, quoteAt } from '../lib/job_quotes'
 import BackupBar, { notBackedUp } from './job_track_backup'
@@ -1071,7 +1072,7 @@ export default function JobTrack() {
 
   function exportBackup() {
     uxRecorder.mark('backup_export')
-    const backup = { apps, quota }
+    const backup = { apps, quota, profile: readProfile() }   // 2026-12-05: registration date travels with the backup
     const d = new Date()
     // app: iOS share sheet (Files, Mail, AirDrop); browser: download
     const device = window.matchMedia('(max-width: 760px)').matches ? 'phone' : 'computer'   // 2026-11-05 owner: phone and computer exports must be told apart in Downloads
@@ -1101,6 +1102,7 @@ export default function JobTrack() {
         // longer doubles the list; an entry that differs is kept twice (never lose data)
         setApps(prev => { const r = merge(prev, {}, importedApps, {}); setImportJoined(r.joined); return r.apps })
         if (!quota && parsed.quota) setQuota(parsed.quota)
+        adoptProfileFields(parsed.profile)
         setBackupImported(true)
         setTimeout(() => setBackupImported(false), 2500)
       } catch {

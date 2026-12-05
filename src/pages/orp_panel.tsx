@@ -24,7 +24,7 @@ import { useHoverInfo } from '../lib/hover_info'
 
 const PROFILE_KEY = 'kworld_jobtrack_orp_profile'
 const BM_DONE_KEY = 'kworld_jobtrack_fill_bm_done'  // the green fill button has been dragged to the bar
-interface Saved extends OrpProfile { registered: string }
+interface Saved extends OrpProfile { registered: string; period?: 'month' | 'before' }
 
 function loadProfile(): Saved {
   try { return { name: '', avs: '', registered: '', ...JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') } }
@@ -55,7 +55,9 @@ export default function OrpPanel({ apps, t, onClose, onUpdate, initialCleanup = 
 
   const now = new Date()
   const [month, setMonth] = useState((import.meta.env.DEV && window.location.hash === '#preview=jobroom' && new URLSearchParams(window.location.search).get('view') === 'report' ? '2026-10' : '') || profile.registered?.slice(0, 7) || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`)
-  const [mode, setMode] = useState<'month' | 'before'>('month')
+  // 2026-12-05 owner: the 3-month view stays picked (it reset to one month = 17 squares after every reopen/reinstall)
+  const [mode, setMode] = useState<'month' | 'before'>(() => (profile.period === 'before' && profile.registered ? 'before' : 'month'))
+  useEffect(() => { if (profile.period !== mode) update({ period: mode }) }, [mode])   // eslint-disable-line react-hooks/exhaustive-deps
   const [periodChosen, setPeriodChosen] = useState(false)
   const [entryChosen, setEntryChosen] = useState(false)
   // 2026-10-15 owner: user picks the country (never detected from IP)

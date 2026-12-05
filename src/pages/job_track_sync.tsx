@@ -6,7 +6,7 @@ import { isApp } from '../lib/platform'
 import { ShieldLink, ShieldIcon } from '../components/security_shield'
 import SyncFlow from '../components/sync_flow'
 import { merge, baseOf, key, newRoom, newKey, linkFromHash, linkFromText, openLink, type Base, type MergeResult, type SyncLink } from '../lib/jobtrack_sync'
-import { saveSnapshot, popSnapshot, snapshots, binRemoved, removedList, restoreRemoved, notePeer, peers, changedSince, ago, type Device, type DeviceKind } from '../lib/jobtrack_sync_safety'
+import { adoptProfileFields, saveSnapshot, popSnapshot, snapshots, binRemoved, removedList, restoreRemoved, notePeer, peers, changedSince, ago, type Device, type DeviceKind } from '../lib/jobtrack_sync_safety'
 import { deviceId } from '../lib/ai_find'
 
 // 2026-10-14 owner: phone + desktop (also library computers) share one list.
@@ -42,7 +42,8 @@ export function lastSyncAt(): number { try { return Number(localStorage.getItem(
 // a device that already has its own keeps them
 const ORP_PROFILE = 'kworld_jobtrack_orp_profile'
 function readKey(k: string): string | null { try { return localStorage.getItem(k) } catch { return null } }
-function adoptProfile(p: unknown) { if (typeof p === 'string' && p && !readKey(ORP_PROFILE)) try { localStorage.setItem(ORP_PROFILE, p) } catch { /* private mode */ } }
+// 2026-12-05: field by field - a device keeps every detail it has and takes only the ones it lacks (registration date)
+const adoptProfile = (p: unknown) => adoptProfileFields(p)
 
 // 2026-10-14 owner: shown like a real passphrase - Capital + number on the first
 // word (Scorn5-most-ozone-frisk). The number comes from the room, so both screens match.

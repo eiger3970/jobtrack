@@ -84,3 +84,23 @@ export function ago(at: number): string {
   const d = Math.round(h / 24)
   return d === 1 ? '1 day ago' : `${d} days ago`
 }
+
+// ── Job-Room profile (registration date, 3-month view, name, AVS) ──
+// 2026-12-05 owner: after a reinstall + backup import the app showed 17 squares (one month) instead of 35 - the
+// registration date was in neither the backup file nor (if the device had any profile) the sync. It travels in both
+// now; a device only takes the fields it is MISSING, so a date set here is never overwritten.
+const PROFILE = 'kworld_jobtrack_orp_profile'
+export function readProfile(): Record<string, unknown> | null {
+  try { const v = localStorage.getItem(PROFILE); return v ? JSON.parse(v) : null } catch { return null }
+}
+export function adoptProfileFields(other: unknown): void {
+  let o: unknown = other
+  if (typeof o === 'string') { try { o = JSON.parse(o) } catch { return } }
+  if (!o || typeof o !== 'object') return
+  const mine: Record<string, unknown> = readProfile() ?? {}
+  let changed = false
+  for (const [k, v] of Object.entries(o as Record<string, unknown>)) {
+    if (v !== '' && v != null && (mine[k] === '' || mine[k] == null)) { mine[k] = v; changed = true }
+  }
+  if (changed) try { localStorage.setItem(PROFILE, JSON.stringify(mine)) } catch { /* private mode */ }
+}
