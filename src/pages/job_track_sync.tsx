@@ -66,7 +66,7 @@ function Done({ r, L, before, preview }: { r: MergeResult; L: Tx; before?: { pc:
     <div className="jts-done">
       {preview && before
         ? <p className="jts-done-title jts-preview-title">After sync: Total {r.apps.length} jobs on both</p>
-        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 16l3.5 3.5L13 11M9 6l3.5 3.5L21 1" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · Total {r.apps.length} jobs</p>}
+        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 17l3.5 3.5L11 14M11.5 8.5l3.5 3.5L22.5 4" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · Total {r.apps.length} jobs</p>}
       {/* 2026-11-10 owner: show the result with images - computer (blue) and phone (green), one arrow each way with its count. 2026-12-01 owner: computer left, phone right (arrows flipped in CSS) */}
       <div className="jts-xfer" role="img" aria-label={`${L('Sent from the computer to the phone', 'Vom Computer an das Telefon gesendet', "Envoyé de l'ordinateur au téléphone")}: ${r.fromComputer}. ${L('Sent from the phone to the computer', 'Vom Telefon an den Computer gesendet', "Envoyé du téléphone à l'ordinateur")}: ${r.fromPhone}`}>
         <span className="jts-xfer-dev jts-xfer-pc"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg>{before && <span className="jts-xfer-n">Total {before.pc} → {r.apps.length}</span>}</span>
@@ -205,7 +205,7 @@ const STEP_IC = [
   'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2', // QR
   'M9 15l6-6M8 11l-2 2a3 3 0 0 0 4 4l2-2M16 13l2-2a3 3 0 0 0-4-4l-2 2',       // link
   'M4 9h13l-4-4M20 15H7l4 4',                                                   // both ways
-  'M2 16l3.5 3.5L13 11M9 6l3.5 3.5L21 1',                                     // done: two ticks (owner 2026-12-05)
+  'M1.5 17l3.5 3.5L11 14M11.5 8.5l3.5 3.5L22.5 4',                                     // done: two ticks (owner 2026-12-05)
 ]
 const STEP_TXT = ['Scan', 'Link', 'Check', 'Synced']
 // what this machine is doing now, per step
