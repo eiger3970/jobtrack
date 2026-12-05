@@ -299,8 +299,8 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     const id = setInterval(() => setPhoneLeft(Math.max(0, Math.ceil((phoneEnd.current - Date.now()) / 1000))), 500)
     return () => clearInterval(id)
   }, [phone, state, attempt])
-  // computer: the QR stays open 2 minutes (owner 2026-12-05, was 30 s); a small countdown shows the last minute, then the 'no link' help fades in
-  const deskEnd = useRef(Date.now() + 120000)
+  // computer: the QR stays open 30 seconds; a small countdown shows the last minute, then the 'no link' help fades in
+  const deskEnd = useRef(Date.now() + 30000)
   const [deskLeft, setDeskLeft] = useState<number | null>(null)
   useEffect(() => {
     if (phone) return
@@ -431,7 +431,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     setTimeout(() => { clearComputer(withCv); setState('cleared') }, 0)
   }
   function again() {
-    deskEnd.current = Date.now() + 120000
+    deskEnd.current = Date.now() + 30000
     setState(phone && !hashLink ? 'scan' : phone ? 'waiting' : 'start')
     if (phone && !hashLink) setLink(null)
     setAttempt(a => a + 1)
@@ -478,7 +478,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   else if (state === 'lost') body = (
     <div className="jts-lost">
       {/* 2026-11-30 owner: "the message is unclear, users need to be clear what the machine is doing" - the head says what happened on THIS machine */}
-      <p className="jts-lost-head jts-lost-say" role="status"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ffb020" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01" /></svg><span>{phone ? 'Phone: no answer from the computer - nothing was synced' : 'Computer: the QR closed after 2 min - no phone linked, nothing was synced'}</span></p>
+      <p className="jts-lost-head jts-lost-say" role="status"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ffb020" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01" /></svg><span>{phone ? 'Phone: no answer from the computer - nothing was synced' : 'Computer: the QR closed after 30 s - no phone linked, nothing was synced'}</span></p>
       {/* 2026-11-10 owner: an image before 1. and 2., the text folded up by default */}
       {phone ? <div className="jts-hint"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4da3ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /><rect x="8" y="6" width="3" height="3" /><rect x="13" y="6" width="3" height="3" /><rect x="8" y="11" width="3" height="3" /><path d="M13 11h3v3" /></svg><b className="jts-num">1.</b><p>{L('Computer: is the QR still open? It closes after 30 s - New QR there, then scan again', 'Computer -> kworld.space/jobtrack -> Sync Telefon + Computer: ist der QR noch offen?', 'Ordinateur -> kworld.space/jobtrack -> Sync téléphone + ordinateur: le QR est-il encore ouvert?')}</p></div> : <div className="jts-hint"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#00ff41" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M9 8V6h2M15 8V6h-2M9 14v2h2M15 14v2h-2M10 11h4" /></svg><b className="jts-num">1.</b><p>Phone: open the camera first, then tap New QR below and scan it at once</p></div>}
       {/* 2026-12-02 owner: sync only worked after both browsers were refreshed and the phone browser restarted - say so first */}
@@ -507,7 +507,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     {/* 2026-12-01 owner: users must know sync goes both ways - the newer phone updates the computer too (two-way arrow above + this line) */}
     {/* 2026-12-05 owner: sync fear - say order does not matter and nothing is lost */}
     <p className="jts-both">Computer, phone, app: sync them in any order, as often as you like. Nothing is lost: you see the result first, and after Sync an Undo button waits on the main screen.</p>
-    <div className="jts-qr-wrap">{qr ? <img className="jts-qr" src={qr} alt={L('QR code to sync', 'QR-Code zum Synchronisieren', 'Code QR pour synchroniser')} /> : <div className="jts-qr" />}{deskLeft !== null && state !== 'syncing' && <button type="button" className="jts-cam-timer" onClick={() => { deskEnd.current = Date.now() + 120000; setDeskLeft(null) }} aria-label={L('QR code closes soon. Click for more time.', 'QR-Code schliesst bald. Klicken für mehr Zeit.', "Le code QR se ferme bientôt. Cliquez pour plus de temps.")}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>0:{String(deskLeft).padStart(2, '0')}</button>}</div>
+    <div className="jts-qr-wrap">{qr ? <img className="jts-qr" src={qr} alt={L('QR code to sync', 'QR-Code zum Synchronisieren', 'Code QR pour synchroniser')} /> : <div className="jts-qr" />}{deskLeft !== null && state !== 'syncing' && <button type="button" className="jts-cam-timer" onClick={() => { deskEnd.current = Date.now() + 30000; setDeskLeft(null) }} aria-label={L('QR code closes soon. Click for more time.', 'QR-Code schliesst bald. Klicken für mehr Zeit.', "Le code QR se ferme bientôt. Cliquez pour plus de temps.")}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>0:{String(deskLeft).padStart(2, '0')}</button>}</div>
     <p className="jts-qr-line"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#00ff41" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M9 8V6h2M15 8V6h-2M9 14v2h2M15 14v2h-2M10 11h4" /></svg><span><span className="jts-dev-phone">{L('Phone:', 'Telefon:', 'Téléphone\u202f:')}</span> {L('scan this QR code', 'diesen QR-Code scannen', 'scannez ce code QR')}</span></p>
     {/* 2026-11-16 owner: the iPhone Camera opens Safari, so the app was never synced - app users scan from inside the app */}
     <p className="jts-app-line">{L('JobTrack app: scan from inside the app, not with the phone camera', 'JobTrack-App: in der App scannen, nicht mit der Telefonkamera', "App JobTrack\u202f: scannez depuis l'app, pas avec l'appareil photo du téléphone")}</p>
