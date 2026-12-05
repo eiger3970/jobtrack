@@ -1949,3 +1949,5 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jts-panel .jts-bin li, .jts-panel .jts-app-line, .jts-panel .jts-safety-note, .jts-panel .jts-undo { font-size: .9rem; }
 .jts-panel .jts-done-title, .jts-panel .jts-now { font-size: 1rem; }
 .jts-panel .jts-chip-word { margin-left: .3rem; }
+.jts-panel .jts-chip svg { flex-shrink: 0; }   /* bin icon kept full size when its line wraps */
+.jts-panel .jts-shared .btn, .jts-panel .jts-shared .btn-secondary, .jts-panel .jts-step { font-size: .9rem; }
