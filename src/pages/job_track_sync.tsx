@@ -63,24 +63,25 @@ function Done({ r, L, before, preview }: { r: MergeResult; L: Tx; before?: { pc:
   return (
     <div className="jts-done">
       {preview && before
-        ? <p className="jts-done-title jts-preview-title">After sync: {r.apps.length} on both</p>
-        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · {r.apps.length}</p>}
+        ? <p className="jts-done-title jts-preview-title">After sync: Total {r.apps.length} jobs on both</p>
+        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · Total {r.apps.length} jobs</p>}
       {/* 2026-11-10 owner: show the result with images - computer (blue) and phone (green), one arrow each way with its count. 2026-12-01 owner: computer left, phone right (arrows flipped in CSS) */}
       <div className="jts-xfer" role="img" aria-label={`${L('Sent from the computer to the phone', 'Vom Computer an das Telefon gesendet', "Envoyé de l'ordinateur au téléphone")}: ${r.fromComputer}. ${L('Sent from the phone to the computer', 'Vom Telefon an den Computer gesendet', "Envoyé du téléphone à l'ordinateur")}: ${r.fromPhone}`}>
-        <span className="jts-xfer-dev jts-xfer-pc"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg>{before && <span className="jts-xfer-n">{before.pc} → {r.apps.length}</span>}</span>
+        <span className="jts-xfer-dev jts-xfer-pc"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg>{before && <span className="jts-xfer-n">Total {before.pc} → {r.apps.length}</span>}</span>
         <span className="jts-xfer-arrows">
           {/* 2026-12-02 owner: computer -> phone row on top, phone -> computer on the bottom */}
           <span className={`jts-xfer-row${r.fromComputer ? '' : ' jts-xfer-zero'}`}><svg viewBox="0 0 48 12" width="64" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M46 6H4M10 1L4 6l6 5" /></svg><b>{r.fromComputer}</b></span>
           <span className={`jts-xfer-row${r.fromPhone ? '' : ' jts-xfer-zero'}`}><b>{r.fromPhone}</b><svg viewBox="0 0 48 12" width="64" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 6h42M38 1l6 5-6 5" /></svg></span>
         </span>
-        <span className="jts-xfer-dev jts-xfer-phone"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>{before && <span className="jts-xfer-n">{before.phone} → {r.apps.length}</span>}</span>
+        <span className="jts-xfer-dev jts-xfer-phone"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>{before && <span className="jts-xfer-n">Total {before.phone} → {r.apps.length}</span>}</span>
       </div>
       <div className="jts-chips">
         {(r.joined ?? 0) > 0 && chip(ICON_JOIN, r.joined ?? 0, L('Duplicates joined (same job, date and company)', 'Doppelte zusammengelegt (gleiche Stelle, Datum, Firma)', 'Doublons réunis (même poste, date, entreprise)'), 'duplicates joined')}
         {(r.merged ?? 0) > 0 && chip(ICON_MERGE, r.merged ?? 0, L('Merged automatically (different details changed)', 'Automatisch zusammengeführt (verschiedene Angaben geändert)', 'Fusionné automatiquement (détails différents modifiés)'), 'merged (both devices changed it)')}
         {r.both > 0 && chip(ICON_BOTH, r.both, L('Kept both (changed on both)', 'Beide behalten (auf beiden geändert)', 'Gardé les deux (modifié des deux côtés)'), 'kept both copies')}
-        {r.removed > 0 && chip(ICON_BIN, r.removed, L('Deleted (deleted on one device)', 'Gelöscht (auf einem Gerät gelöscht)', 'Supprimé (supprimé sur un appareil)'), preview ? 'to Removed (deleted on the other device, restorable 30 days)' : 'moved to Removed (restorable 30 days)')}
+        {r.removed > 0 && chip(ICON_BIN, r.removed, L('Deleted (deleted on one device)', 'Gelöscht (auf einem Gerät gelöscht)', 'Supprimé (supprimé sur un appareil)'), preview ? 'deleted on the other device - Restore button right after Sync' : 'moved to Removed - Restore button below')}
       </div>
+      {preview && (r.removedApps?.length ?? 0) > 0 && <ul className="jts-bin">{r.removedApps!.map(a => <li key={a.id}><span>{a.company || '?'} · {a.role || '?'} · {a.date}</span></li>)}</ul>}
     </div>
   )
 }
@@ -244,7 +245,6 @@ function SyncSteps({ phone, step, left, check }: { phone: boolean; step: number;
 // synced with and when (amber after a day), its own unsynced changes, Undo, and the Removed list (30 days)
 const KIND_NAME: Record<DeviceKind, string> = { computer: 'Computer', phone: 'Phone browser', app: 'App' }
 function Safety({ phone, apps, setApps, canUndo, onUndo }: { phone: boolean; apps: Application[]; setApps: (a: Application[]) => void; canUndo: boolean; onUndo: () => void }) {
-  const [open, setOpen] = useState(false)
   const [, redraw] = useState(0)
   const here = phone ? (isApp() ? 'This app' : 'This phone browser') : 'This computer'
   const at = lastSyncAt()
@@ -259,8 +259,8 @@ function Safety({ phone, apps, setApps, canUndo, onUndo }: { phone: boolean; app
       {list.map((d, i) => <p key={i} className={old(d.at) ? 'jts-safety-amber' : ''}><b>{KIND_NAME[d.kind] ?? 'Device'}:</b> synced with this one {ago(d.at)}{old(d.at) ? ' - sync it too' : ''}</p>)}
       {canUndo && snaps.length > 0 && <button type="button" className="btn-secondary jts-undo" onClick={onUndo}>Undo last sync ({ago(snaps[snaps.length - 1].at)})</button>}
       {bin.length > 0 && <>
-        <button type="button" className="btn-secondary jts-undo" aria-expanded={open} onClick={() => setOpen(o => !o)}>Removed by sync ({bin.length})</button>
-        {open && <ul className="jts-bin">{bin.map(r => <li key={`${r.at}-${r.app.id}`}>
+        <p className="jts-safety-amber"><b>Removed by sync ({bin.length}):</b> tap Restore to bring a job back (kept 30 days)</p>
+        {<ul className="jts-bin">{bin.map(r => <li key={`${r.at}-${r.app.id}`}>
           <span>{r.app.company || '?'} · {r.app.role || '?'} · {r.app.date} <small>({ago(r.at)})</small></span>
           <button type="button" className="btn-secondary" onClick={() => { setApps(restoreRemoved(r, apps)); redraw(n => n + 1) }}>Restore</button>
         </li>)}</ul>}
