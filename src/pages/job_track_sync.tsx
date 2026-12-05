@@ -230,7 +230,7 @@ function useHeldStep(target: number) {
   }, [target, shown])
   return shown
 }
-function SyncSteps({ phone, step, left, check }: { phone: boolean; step: number; left: number | null; check?: boolean }) {
+function SyncSteps({ phone, step, left, check, action }: { phone: boolean; step: number; left: number | null; check?: boolean; action?: ReactNode }) {
   return (
     <div className="jts-steps" role="status" aria-live="polite">
       <ol>{STEP_TXT.map((label, i) => {
@@ -240,6 +240,7 @@ function SyncSteps({ phone, step, left, check }: { phone: boolean; step: number;
           <span className="jts-step-txt">{label}</span>
         </li>
       })}</ol>
+      {action}
       <p className="jts-now">{step < 4 && !check && <span className="jts-spin" />}{nowLine(phone, step, left, check)}</p>
     </div>
   )
@@ -518,9 +519,9 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
   return (
     <div className="modal" onClick={close}>
       <div className="modal-content jts-panel" aria-label={title} onClick={e => e.stopPropagation()}>
-        {state !== 'cleared' && state !== 'lost' && state !== 'undone' && !(phone && state === 'scan') && <SyncSteps phone={phone} step={shown} left={phone && shown === 2 && state === 'waiting' ? phoneLeft : null} check={state === 'preview' && !going} />}
-        {/* 2026-12-05 owner: "The sync button needs to glow, maybe move it under the top 4 symbols, as this is where the user is looking" */}
-        {state === 'preview' && result && shown >= 3 && <button type="button" className="btn btn-glow jt-guidance-glow jts-sync-go" disabled={going} onClick={tapSync}>{going ? <><span className="jts-spin" /> Syncing</> : 'Sync'}</button>}
+        {state !== 'cleared' && state !== 'lost' && state !== 'undone' && !(phone && state === 'scan') && <SyncSteps phone={phone} step={shown} left={phone && shown === 2 && state === 'waiting' ? phoneLeft : null} check={state === 'preview' && !going}
+          // 2026-12-05 owner: glowing Sync button right under the 4 step icons, above "Not synced yet"
+          action={state === 'preview' && result && shown >= 3 ? <button type="button" className="btn btn-glow jt-guidance-glow jts-sync-go" disabled={going} onClick={tapSync}>{going ? <><span className="jts-spin" /> Syncing</> : 'Sync'}</button> : undefined} />}
                 {body}
         {(state === 'start' || state === 'scan' || state === 'done' || state === 'undone' || state === 'lost') && <Safety phone={phone} apps={apps} setApps={setApps} canUndo={state !== 'done'} onUndo={undo} />}
         {state !== 'cleared' && <>
