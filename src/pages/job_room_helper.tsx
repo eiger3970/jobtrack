@@ -447,10 +447,18 @@ function AppFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; m
   }
   return <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <button type="button" className={opened ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={open}>{t('jr.app.btn')}</button>
     {/* 2026-12-02 owner: courtesy pre-warning before the login - AGOV access says nothing, so JobTrack tells: back at the green tick, no OK, how to swipe */}
-    <span className="jr-agov-tip"><svg width="26" height="40" viewBox="0 0 56 90" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="2" width="40" height="62" rx="7" /><path d="M24 52V44c0-4 2-6 6-6h8" /><path d="M35 34l4 4-4 4" /><path d="M21 80V61a3 3 0 0 1 6 0v10" /><path d="M27 70a3 3 0 0 1 6 0v3" /><path d="M33 72a3 3 0 0 1 6 0v5c0 6-4 11-10 11h-3c-4 0-6-2-8-5l-5-7a2.5 2.5 0 0 1 4-3l4 3" /></svg><span><b>{t('jr.app.agovTick')}</b><br />{t(isAndroid() ? 'jr.app.agovBackA' : 'jr.app.agovBack')}</span></span>
+    {/* 2026-12-05 owner: a boomerang = "come back to JobTrack", level with the AGOV line; the swipe picture bigger, level with the swipe line */}
+    <span className="jr-agov-tip">
+      <svg className="jr-agov-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 14 Q22 8 38 12 L36 17 Q24 15 16 20 L22 34 L17 37 Z" /><path d="M34 26 A12 12 0 0 1 14 42" strokeDasharray="3 3.5" /><path d="M18 40 l-4 2.5 l2.5 4" /></svg>
+      <b>{t('jr.app.agovTick')}</b>
+      <svg className="jr-agov-ic jr-agov-swipe" viewBox="0 0 56 90" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="2" width="40" height="62" rx="7" /><path d="M24 52V44c0-4 2-6 6-6h8" /><path d="M35 34l4 4-4 4" /><path d="M21 80V61a3 3 0 0 1 6 0v10" /><path d="M27 70a3 3 0 0 1 6 0v3" /><path d="M33 72a3 3 0 0 1 6 0v5c0 6-4 11-10 11h-3c-4 0-6-2-8-5l-5-7a2.5 2.5 0 0 1 4-3l4 3" /></svg>
+      <span>{t(isAndroid() ? 'jr.app.agovBackA' : 'jr.app.agovBack')}</span>
+    </span>
+    {/* 2026-12-05 owner: the done-steps were too small to tap - each step is now a big tap box */}
+    <span className="jr-app-steps">
     <b>{t('jr.app.page')}</b> <SegSteps id="jr13app1" text={monthStep(t('jr.pf.fx1'), monthLabel)} map={m} />
     <br /><b>{t('jr.pf.fxJr')}</b> <SegSteps id="jr13app2" text={t('jr.app.l2')} map={m} />
-    <br /><b>{t('jr.pf.fxJt')}</b> <SegSteps id="jr13app3" text={t('jr.pf.fx4')} map={m} /></p>
+    <br /><b>{t('jr.pf.fxJt')}</b> <SegSteps id="jr13app3" text={t('jr.pf.fx4')} map={m} /></span></p>
 }
 
 function PhoneFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; monthLabel: string; glow: boolean; onVisit: () => void }) {
