@@ -213,7 +213,7 @@ const DoubleTick = () => <><path d="M8 12.5l4.5 4.5L23 6.5" opacity=".45" /><pat
 const STEP_TXT = ['Scan', 'Link', 'Check', 'Synced']
 // what this machine is doing now, per step
 function nowLine(phone: boolean, step: number, left: number | null, check = false) {
-  if (step === 3 && check) return 'Not synced yet. Tap Sync to realise preview below'   // 2026-12-05 owner's wording
+  if (step === 3 && check) return 'Not synced yet.\nTap Sync to realise preview below'   // 2026-12-05 owner's wording
   if (step === 1) return phone ? 'Phone: scan the QR on the computer' : 'Computer: waiting for the phone to scan this QR'
   if (step === 2) return phone ? `Phone: linking to the computer${left !== null ? ` - ${left} s` : ''}` : 'Computer: phone linked, waiting for its jobs'
   if (step === 3) return phone ? 'Phone: jobs sent, the computer is merging' : 'Computer: merging both lists, sending them back'
