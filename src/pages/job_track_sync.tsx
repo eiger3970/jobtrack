@@ -26,6 +26,8 @@ interface Props {
 // the list as it was right after this device's last sync (see merge rules)
 const BASE = 'kworld_jobtrack_sync_base'
 export function loadBase(): Base { try { return JSON.parse(localStorage.getItem(BASE) || '{}') } catch { return {} } }
+// 2026-12-05: dates as the owner reads them, 15.11.2026
+const dmy = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('.') : d
 // this device's own copies of the jobs a sync deletes -> Removed (30 days)
 function mineRemoved(r: MergeResult, mine: Application[]): Application[] {
   const k = new Set((r.removedApps ?? []).map(key))
@@ -64,7 +66,7 @@ function Done({ r, L, before, preview }: { r: MergeResult; L: Tx; before?: { pc:
     <div className="jts-done">
       {preview && before
         ? <p className="jts-done-title jts-preview-title">After sync: Total {r.apps.length} jobs on both</p>
-        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · Total {r.apps.length} jobs</p>}
+        : <p className="jts-done-title"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 12.5l4.5 4.5L15 7.5M10.5 16.5l.5.5L22.5 7.5" /></svg> {L('Synced', 'Synchronisiert', 'Synchronisé')} · Total {r.apps.length} jobs</p>}
       {/* 2026-11-10 owner: show the result with images - computer (blue) and phone (green), one arrow each way with its count. 2026-12-01 owner: computer left, phone right (arrows flipped in CSS) */}
       <div className="jts-xfer" role="img" aria-label={`${L('Sent from the computer to the phone', 'Vom Computer an das Telefon gesendet', "Envoyé de l'ordinateur au téléphone")}: ${r.fromComputer}. ${L('Sent from the phone to the computer', 'Vom Telefon an den Computer gesendet', "Envoyé du téléphone à l'ordinateur")}: ${r.fromPhone}`}>
         <span className="jts-xfer-dev jts-xfer-pc"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg>{before && <span className="jts-xfer-n">Total {before.pc} → {r.apps.length}</span>}</span>
@@ -79,9 +81,8 @@ function Done({ r, L, before, preview }: { r: MergeResult; L: Tx; before?: { pc:
         {(r.joined ?? 0) > 0 && chip(ICON_JOIN, r.joined ?? 0, L('Duplicates joined (same job, date and company)', 'Doppelte zusammengelegt (gleiche Stelle, Datum, Firma)', 'Doublons réunis (même poste, date, entreprise)'), 'duplicates joined')}
         {(r.merged ?? 0) > 0 && chip(ICON_MERGE, r.merged ?? 0, L('Merged automatically (different details changed)', 'Automatisch zusammengeführt (verschiedene Angaben geändert)', 'Fusionné automatiquement (détails différents modifiés)'), 'merged (both devices changed it)')}
         {r.both > 0 && chip(ICON_BOTH, r.both, L('Kept both (changed on both)', 'Beide behalten (auf beiden geändert)', 'Gardé les deux (modifié des deux côtés)'), 'kept both copies')}
-        {r.removed > 0 && chip(ICON_BIN, r.removed, L('Deleted (deleted on one device)', 'Gelöscht (auf einem Gerät gelöscht)', 'Supprimé (supprimé sur un appareil)'), preview ? 'deleted on the other device - Restore button right after Sync' : 'moved to Removed - Restore button below')}
+        {r.removed > 0 && chip(ICON_BIN, r.removed, L('Deleted (deleted on one device)', 'Gelöscht (auf einem Gerät gelöscht)', 'Supprimé (supprimé sur un appareil)'), (preview ? 'deleted on the other device, Restore button after Sync' : 'moved to Removed, Restore button below') + ((r.removedApps?.length ?? 0) ? ': ' + r.removedApps!.map(a => `${a.company || '?'} - ${a.role || '?'}, ${dmy(a.date)}`).join('; ') : ''))}
       </div>
-      {preview && (r.removedApps?.length ?? 0) > 0 && <ul className="jts-bin">{r.removedApps!.map(a => <li key={a.id}><span>{a.company || '?'} · {a.role || '?'} · {a.date}</span></li>)}</ul>}
     </div>
   )
 }
@@ -204,7 +205,7 @@ const STEP_IC = [
   'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2', // QR
   'M9 15l6-6M8 11l-2 2a3 3 0 0 0 4 4l2-2M16 13l2-2a3 3 0 0 0-4-4l-2 2',       // link
   'M4 9h13l-4-4M20 15H7l4 4',                                                   // both ways
-  'M5 12.5l4.5 4.5L19 7.5',                                                     // done
+  'M1.5 12.5l4.5 4.5L15 7.5M10.5 16.5l.5.5L22.5 7.5',                                     // done: two ticks (owner 2026-12-05)
 ]
 const STEP_TXT = ['Scan', 'Link', 'Check', 'Synced']
 // what this machine is doing now, per step
@@ -261,7 +262,7 @@ function Safety({ phone, apps, setApps, canUndo, onUndo }: { phone: boolean; app
       {bin.length > 0 && <>
         <p className="jts-safety-amber"><b>Removed by sync ({bin.length}):</b> tap Restore to bring a job back (kept 30 days)</p>
         {<ul className="jts-bin">{bin.map(r => <li key={`${r.at}-${r.app.id}`}>
-          <span>{r.app.company || '?'} · {r.app.role || '?'} · {r.app.date} <small>({ago(r.at)})</small></span>
+          <span>{r.app.company || '?'} - {r.app.role || '?'}, {dmy(r.app.date)} (removed {ago(r.at)})</span>
           <button type="button" className="btn-secondary" onClick={() => { setApps(restoreRemoved(r, apps)); redraw(n => n + 1) }}>Restore</button>
         </li>)}</ul>}
       </>}

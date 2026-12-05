@@ -1943,3 +1943,9 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jts-bin { list-style: none; margin: .3rem 0 0; padding: 0; }
 .jts-bin li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .3rem 0; border-bottom: 1px solid #2a2a3a; }
 .jts-bin li span { min-width: 0; overflow-wrap: anywhere; }
+/* 2026-12-05 owner: "Too many different text sizes, messy eye bleed" - sync window uses 3 sizes only:
+   1rem bold (title, now-line), 1.3rem (the two arrow counts in the picture), .9rem everything else */
+.jts-panel .jts-chip-word, .jts-panel .jts-chip b, .jts-panel .jts-xfer-n, .jts-panel .jts-both, .jts-panel .jts-safety,
+.jts-panel .jts-bin li, .jts-panel .jts-app-line, .jts-panel .jts-safety-note, .jts-panel .jts-undo { font-size: .9rem; }
+.jts-panel .jts-done-title, .jts-panel .jts-now { font-size: 1rem; }
+.jts-panel .jts-chip-word { margin-left: .3rem; }
