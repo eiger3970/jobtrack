@@ -1955,3 +1955,7 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jts-steps li.now .jts-step-ic { animation: jts-step-glow 3s ease-in-out infinite; }
 @keyframes jts-step-glow { 0%, 100% { box-shadow: 0 0 8px 1px rgba(255,176,32,.45); } 50% { box-shadow: 0 0 20px 6px rgba(255,176,32,.85); } }
 @media (prefers-reduced-motion: reduce) { .jts-steps li.now .jts-step-ic { animation: none; box-shadow: 0 0 12px 3px rgba(255,176,32,.6); } }
+/* 2026-12-05 owner: Undo / Restore one tap away on the main screen after a sync */
+.jt-sync-undo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; margin: .6rem 0; font-size: .9rem; color: #c8c6d8; }
+.jt-sync-undo span { display: inline-flex; align-items: center; gap: .5rem; }
+.jt-sync-undo .btn-secondary { font-size: .9rem; }

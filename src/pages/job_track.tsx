@@ -14,7 +14,7 @@ import { type Application, type OrpMethod, ORP_DEFAULTS, jobRoomEntry, jobRoomMi
 import OrpPanel from './orp_panel'
 import JobSaveBookmark from './job_save_bookmark'
 import { TapCount, KeyCount, SegSteps } from './find_details'
-import JobTrackSync, { clearComputer } from './job_track_sync'
+import JobTrackSync, { clearComputer, SyncUndoLine } from './job_track_sync'
 import { FILL_KEY } from '../lib/jobroom_fill'
 import { nextQuoteIndex, quoteAt } from '../lib/job_quotes'
 import BackupBar, { notBackedUp } from './job_track_backup'
@@ -1269,6 +1269,7 @@ export default function JobTrack() {
           <div className="stat-card"><div className="stat-number">{apps.length}</div><div className="stat-label"><HeaderIcon col="list" />{t('stat.total')}</div></div>
           {Object.entries(counts).map(([s, n]) => <div key={s} className="stat-card"><div className="stat-number">{n}</div><div className={`stat-label jt-sc-${s}`}><StatusIcon status={s} />{STATUS_PLAIN[s] || s}</div></div>)}
         </div>
+        <SyncUndoLine apps={apps} setApps={setApps} onOpenSync={() => setSyncOpen(true)} />
         <dialog ref={proDialogRef} className="jt-notes-dialog jt-pro-dialog" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close() }}>
           <JobTrackPro apps={apps} lang={lang} />
           {/* 2026-11-28 owner: AI find packs always reachable here (App Review must find every purchase), not only on busy days */}
