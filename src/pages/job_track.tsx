@@ -711,6 +711,7 @@ export default function JobTrack() {
   }
   // 2026-12-06 owner: "Save does nothing ... I need a prompt telling me so" - Save names the empty required fields
   const [saveMissing, setSaveMissing] = useState<string[]>([])
+  const [findOpen, setFindOpen] = useState(false)
   useEffect(() => { setSaveMissing([]) }, [form.company, form.role, modal])
   function save() {
     if (!form.company || !form.role) { setSaveMissing([!form.company && t('field.company').replace(' *', ''), !form.role && t('field.role').replace(' *', '')].filter(Boolean) as string[]); setTimeout(() => document.getElementById(!form.company ? 'jt-f-company' : 'jt-f-role')?.focus(), 0); return }
@@ -1202,6 +1203,8 @@ export default function JobTrack() {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d={minimal ? 'M3 5v14h18V5H3zm16 6H5V7h14v4zM5 17v-4h14v4H5z' : 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z'} /></svg>
             <span>{minimal ? MIN_LABEL[lang].full : MIN_LABEL[lang].min}</span>
           </button>
+          {/* 2026-12-06 owner: "just have a subtle and standard search icon ... at the top right with the other buttons" */}
+          {apps.length > 0 && <button type="button" className="jt-settings-toggle jt-find-toggle" aria-label={t('find.label')} title={t('find.label')} aria-pressed={findOpen} onClick={() => { setFindOpen(v => !v); setTimeout(() => { findBarRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); searchInputRef.current?.focus() }, 50) }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></button>}
           <button type="button" className="jt-settings-toggle" aria-label={t('settings.title')} title={t('settings.title')} onClick={() => settingsDialogRef.current?.showModal()}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#0f0d1a"/><circle cx="15" cy="17" r="3" fill="#0f0d1a"/></svg></button>
           {(!hasPro || isApp()) && <button type="button" className="jt-pro-toggle" aria-label="Pro" title="Pro" onClick={() => proDialogRef.current?.showModal()}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.68 13.69 12 11.93l2.31 1.76-.88-2.85L15.75 9h-2.84L12 6.19 11.09 9H8.25l2.31 1.84-.88 2.85zM20 10c0-4.42-3.58-8-8-8s-8 3.58-8 8c0 2.03.76 3.87 2 5.28V23l6-2 6 2v-7.72c1.24-1.41 2-3.25 2-5.28zm-8-6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6 2.69-6 6-6z" /></svg></button>}</span>
         </h1>
@@ -1485,7 +1488,7 @@ export default function JobTrack() {
 
         {apps.length > 0 && <>
           <div ref={listStartRef} className="jt-list-anchor" />
-          <div ref={findBarRef} className="jt-find-bar" role="search" aria-label={t('find.label')} style={{ top: navOffset }}>
+          <div ref={findBarRef} className={'jt-find-bar' + (findOpen || searchText ? ' jt-find-open' : '')} role="search" aria-label={t('find.label')} style={{ top: navOffset }}>
             <div className="jt-find-input">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
               <input ref={searchInputRef} onFocus={() => uxRecorder.mark('search_focus')} type="search" value={searchText} onChange={e => setSearchText(e.target.value)} placeholder={t('find.label')} aria-label={t('find.label')} autoComplete="off" />
