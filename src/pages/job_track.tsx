@@ -385,6 +385,9 @@ export default function JobTrack() {
   // prerender has no navigator - counts as a computer there
   const phoneDevice = isApp() || (typeof navigator !== 'undefined' && /iPhone|iPod|Android/i.test(navigator.userAgent))
   const [syncOpen, setSyncOpen] = useState(() => linkFromHash() !== null || (import.meta.env.DEV && /^#preview=sync(phone|lost|scan|done|check)?$/.test(window.location.hash)))
+  // 2026-12-06 owner: after a sync the squares screen kept the pre-sync list (26 amber) until the app was force-closed -
+  // closing Sync now remounts the squares screen, so it re-reads the synced jobs, registration date and 3-month view
+  const [syncGen, setSyncGen] = useState(0)
   useEffect(() => { const on = () => setSyncOpen(true); window.addEventListener('jt-open-sync', on); return () => window.removeEventListener('jt-open-sync', on) }, [])   // 2026-11-19 the Job-Room panel's "Sync first" line
   // 2026-11-10 owner: first launch of the installed app = welcome popup, "tap here to import or sync existing data" (QR sync only)
   const WELCOME_STORAGE = 'kworld_jobtrack_welcome_seen'
@@ -1629,7 +1632,7 @@ export default function JobTrack() {
           </div>}
       </div>
 
-      {orpPanel && <OrpPanel apps={apps} onSync={() => setSyncOpen(true)} initialCleanup={orpCleanup} t={t} onClose={() => setOrpPanel(false)} onUpdate={(id, patch) => setApps(prev => prev.map(x => x.id === id ? { ...x, ...patch } : x))} />}
+      {orpPanel && <OrpPanel key={syncGen} apps={apps} onSync={() => setSyncOpen(true)} initialCleanup={orpCleanup} t={t} onClose={() => setOrpPanel(false)} onUpdate={(id, patch) => setApps(prev => prev.map(x => x.id === id ? { ...x, ...patch } : x))} />}
       <dialog ref={welcomeRef} className="jt-notes-dialog jt-welcome" onCancel={() => closeWelcome(false)}>
         <h2 className="jt-welcome-head"><img src={jobTrackIcon} alt="" />{finishL('Welcome to JobTrack', 'Willkommen bei JobTrack', 'Bienvenue dans JobTrack')}</h2>
         <div className="jt-welcome-tiles">
@@ -1638,7 +1641,7 @@ export default function JobTrack() {
           <button type="button" className="jt-tile" onClick={() => closeWelcome(false)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg><span>{finishL('Start a new list', 'Neue Liste beginnen', 'Nouvelle liste')}</span></button>
         </div>
       </dialog>
-      {syncOpen && <JobTrackSync lang={lang} apps={apps} quota={quota} setApps={setApps} setQuota={setQuota} onClose={() => setSyncOpen(false)} onBackup={exportBackup} />}
+      {syncOpen && <JobTrackSync lang={lang} apps={apps} quota={quota} setApps={setApps} setQuota={setQuota} onClose={() => { setSyncOpen(false); setSyncGen(g => g + 1) }} onBackup={exportBackup} />}
 
       {modal && (
         <div className={'modal' + (editing ? '' : ' fill-top')} onClick={() => setModal(false)}>
