@@ -32,6 +32,8 @@
     "diag.on": {"en": "Diagnostics on", "de": "Diagnose aktiv", "fr": "Diagnostic activé"},
     "settings.version": {"en": "Version:", "de": "Version:", "fr": "Version :"},
     "settings.title": {"en": "Settings", "de": "Einstellungen", "fr": "Réglages"},
+    "where.as1": {"en": "Available on the"},
+    "where.as2": {"en": "App Store"},
     "where.title": {"en": "Website or app?", "de": "Website oder App?", "fr": "Site web ou app ?"},
     "where.web": {"en": "Website: on any computer or phone, nothing to install.", "de": "Website: auf jedem Computer oder Handy, nichts zu installieren.", "fr": "Site web : sur n’importe quel ordinateur ou téléphone, rien à installer."},
     "where.backup": {"en": "Sync or a backup file moves your jobs between them.", "de": "Sync oder eine Sicherungsdatei bringt Ihre Bewerbungen von einem zum anderen.", "fr": "La synchro ou un fichier de sauvegarde transfère vos candidatures de l’un à l’autre."},

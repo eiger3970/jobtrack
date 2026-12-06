@@ -1196,6 +1196,8 @@ export default function JobTrack() {
           <span>{t('title')}</span>
           {/* 2026-11-15 owner: "Website or app?" took a row of its own - now beside the title; the three lines open below only when tapped */}
           {!isApp() && <button type="button" className="jt-where-btn" aria-expanded={whereOpen} onClick={() => setWhereOpen(v => !v)}>{t('where.title')}</button>}
+          {/* 2026-12-06 owner: JobTrack live in 175 countries - "add that link to the webpage, saying available on app store" */}
+          {!isApp() && <a className="jt-appstore jt-appstore-head" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.8-1.3z" /></svg><span><small>{t('where.as1')}</small>{t('where.as2')}</span></a>}
           {/* 2026-10-14 owner: "lots of controls... a minimal version with only images" -
               icons only; mouse over a row (or tap this again on a phone) for the full view */}
           <span className="jt-header-controls">
