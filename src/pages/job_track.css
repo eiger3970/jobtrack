@@ -1994,7 +1994,7 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 @media (min-width: 761px) {
   .jt-find-bar { display: flex; align-items: center; gap: 1rem; position: static; padding: 0; margin: 0 0 .8rem; background: none; }
   .jt-find-bar .jt-find-input { flex: 0 1 320px; min-height: 36px; }
-  .jt-find-bar .jt-find-input input { min-height: 36px; padding: .2rem .4rem; font-size: .9rem; border: 0; outline: none; box-shadow: none; background: none; }
+  .jt-find-bar .jt-find-input input { min-height: 36px; padding: .2rem .4rem; font-size: .9rem; border: 0 !important; outline: none !important; box-shadow: none !important; background: none !important; }
   .jt-find-bar .jt-find-clear { min-width: 32px; min-height: 32px; }
   .jt-find-bar .jt-find-options { margin: 0; flex: 1; }
   .jt-find-bar .jt-find-options select { min-height: 36px; padding: .2rem .4rem; }
