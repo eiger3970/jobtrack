@@ -344,7 +344,9 @@ export default function JobTrack() {
   const fillPills = (active: 'bookmark' | 'paste' | 'type' | 'multiple') => {
     const pick = (m: 'bookmark' | 'paste' | 'type' | 'multiple') => { if (m === 'multiple') { setModal(false); setBulkModal(true) } else { setFillMode(m); try { localStorage.setItem('kworld_jobtrack_fillmode', m) } catch { /* private mode */ } setBulkModal(false); setModal(true) } }
     const pill = (m: 'bookmark' | 'paste' | 'type' | 'multiple', taps: number, keys: number) => <button key={m} type="button" role="tab" aria-selected={active === m} className={'fill-pill' + (active === m ? ' on' : '')} onClick={() => pick(m)}><TapCount n={taps} maxCount={8} big label={t('fd.tapsAria')} />{keys > 0 && <KeyCount n={keys} label={t('fd.keysAria')} />}{t('fill.' + m)}</button>
-    return <div className="fill-pills" role="tablist" aria-label={t('modal.addTitle')}>{pill('bookmark', 1, 0)}{pill('paste', 7, 0)}{pill('type', 8, phoneDevice ? 80 : 60)}{pill('multiple', 5, phoneDevice ? 120 : 90)}</div>
+    // 2026-12-06 owner: "Can bookmark fill have some info what it's about? ... pasting from what? ... from what source?" - one line under the pills says what the picked one does
+    // 2026-12-06 owner: "I was too afraid to tap the button which might action and break something" - the pills are tabs, so they look like tabs, with a label and a safe line
+    return <><p className="fill-how">{t('fill.how')}</p><div className="fill-pills" role="tablist" aria-label={t('modal.addTitle')}>{pill('bookmark', 1, 0)}{pill('paste', 7, 0)}{pill('type', 8, phoneDevice ? 80 : 60)}{pill('multiple', 5, phoneDevice ? 120 : 90)}</div><p className="fill-what">{t('fill.' + active + '.what')} <span className="fill-safe">{t('fill.safe')}</span></p></>
   }
   // how many duplicates the last Import backup file joined (shown on the button)
   const [importJoined, setImportJoined] = useState(0)
@@ -707,8 +709,11 @@ export default function JobTrack() {
       adText: text.slice(0, 20000) }))
     setOrpOpen(true); setAdFilled(true)
   }
+  // 2026-12-06 owner: "Save does nothing ... I need a prompt telling me so" - Save names the empty required fields
+  const [saveMissing, setSaveMissing] = useState<string[]>([])
+  useEffect(() => { setSaveMissing([]) }, [form.company, form.role, modal])
   function save() {
-    if (!form.company || !form.role) return
+    if (!form.company || !form.role) { setSaveMissing([!form.company && t('field.company').replace(' *', ''), !form.role && t('field.role').replace(' *', '')].filter(Boolean) as string[]); setTimeout(() => document.getElementById(!form.company ? 'jt-f-company' : 'jt-f-role')?.focus(), 0); return }
     const id = editing ? editing.id : Date.now()
     if (editing) { setApps(apps.map(a => a.id === editing.id ? { ...form, id: a.id } : a)) }
     else { setApps([...apps, { ...form, id }]) }
@@ -1685,8 +1690,12 @@ export default function JobTrack() {
                 {nice.length > 0 && <li>{t('ad.nice')} {nice.join(', ')}</li>}
               </ul>
             })()}
-            <input type="text" placeholder={t('field.company')} value={form.company} onChange={e => setForm(f => ({ ...f, company: e.target.value }))} required />
-            <input type="text" placeholder={t('field.role')} value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))} required />
+            {/* 2026-12-06 owner: "what about the obligatory fields in Type fill?" - a label stays above each required box (the
+                placeholder * vanished once typed); after a failed Save the empty one is outlined amber and gets the cursor */}
+            <label className="modal-label">{t('field.company').replace(' *', '')} <span className="jt-req">{t('field.required')}</span></label>
+            <input id="jt-f-company" type="text" className={saveMissing.length && !form.company ? 'jt-missing' : undefined} placeholder={t('field.company').replace(' *', '')} value={form.company} onChange={e => setForm(f => ({ ...f, company: e.target.value }))} required />
+            <label className="modal-label">{t('field.role').replace(' *', '')} <span className="jt-req">{t('field.required')}</span></label>
+            <input id="jt-f-role" type="text" className={saveMissing.length && !form.role ? 'jt-missing' : undefined} placeholder={t('field.role').replace(' *', '')} value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))} required />
             <label className="modal-label">{t('field.dateApplied')}</label>
             <input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
             <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
@@ -1751,6 +1760,7 @@ export default function JobTrack() {
             {(editing || fillMode !== 'bookmark') && <div className="modal-buttons">
               <button className="btn-secondary" onClick={() => setModal(false)}>{t('cancel')}</button>
               {(editing || fillMode === 'type' || (fillMode === 'paste' && adFilled)) && <button className="btn" onClick={save}>{t('save')}</button>}
+              {saveMissing.length > 0 && <p className="jt-save-missing" role="alert">{t('save.missing')} {saveMissing.join(', ')}</p>}
             </div>}
 
           </div>

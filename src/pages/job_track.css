@@ -1967,3 +1967,22 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 /* 2026-12-05 owner: done-steps big enough to tap without hitting the wrong one */
 .jobtrack-page .jr-app-steps { display: block; line-height: 2.6; }
 .jobtrack-page .jr-app-steps .fd-seg { display: inline-flex; align-items: center; min-height: 40px; padding: .2rem .6rem; margin: .15rem 0; border: 1px solid #3a3850; border-radius: 8px; line-height: 1.3; cursor: pointer; }
+
+/* 2026-12-06: what the picked fill does; Save names empty required fields */
+.fill-what { margin: -.6rem 0 1rem; color: #b8b8c8; font-size: .95rem; }
+.jt-save-missing { flex-basis: 100%; margin: .5rem 0 0; color: #ffb300; font-weight: 600; }
+/* 2026-12-06 owner: fill pills looked like action buttons ("too afraid to tap") - now tabs: one bar, plain grey tabs,
+   the picked tab outlined and joined to the line below; only Save and real actions stay green buttons */
+.fill-how { margin: .2rem 0 .35rem; color: #9a9ab0; font-size: .9rem; }
+.fill-pills { gap: 0; padding-bottom: 0; margin-bottom: 0; border-bottom: 2px solid #00ff41; }
+.fill-pill, .fill-pill.on { border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; background: transparent; box-shadow: none; color: #9a9ab0; font-weight: 600; margin: 0 0 -2px 0; padding-bottom: 2px; }
+.fill-pill:last-child { margin-left: 0; }
+.fill-pill:not(.on) .fd-tapbox, .fill-pill:not(.on) .fd-keys { opacity: .45; }
+.fill-pill:not(.on):hover { color: #f0eeff; }
+.fill-pill.on { color: #00ff41; border-color: #00ff41; background: #03020a; box-shadow: 0 2px 0 0 #03020a; }
+.fill-what { margin: .8rem 0 1rem; }
+.fill-safe { color: #8a88a0; font-size: .85rem; }
+
+/* 2026-12-06: required labels + amber outline on an empty required box after Save */
+.jt-req { color: #ffb300; font-size: .8rem; font-weight: 600; }
+.modal-content input.jt-missing { border-color: #ffb300; box-shadow: 0 0 0 1px #ffb300; }
