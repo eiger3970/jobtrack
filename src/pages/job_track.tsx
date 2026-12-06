@@ -1279,7 +1279,6 @@ export default function JobTrack() {
           <div className="stat-card"><div className="stat-number">{apps.length}</div><div className="stat-label"><HeaderIcon col="list" />{t('stat.total')}</div></div>
           {Object.entries(counts).map(([s, n]) => <div key={s} className="stat-card"><div className="stat-number">{n}</div><div className={`stat-label jt-sc-${s}`}><StatusIcon status={s} />{STATUS_PLAIN[s] || s}</div></div>)}
         </div>
-        <SyncUndoLine apps={apps} setApps={setApps} onOpenSync={() => setSyncOpen(true)} />
         <dialog ref={proDialogRef} className="jt-notes-dialog jt-pro-dialog" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close() }}>
           <JobTrackPro apps={apps} lang={lang} />
           {/* 2026-11-28 owner: AI find packs always reachable here (App Review must find every purchase), not only on busy days */}
@@ -1410,6 +1409,8 @@ export default function JobTrack() {
 
           <div className="howto-arrow">→</div>
           <div className="howto-step"><button type="button" className="howto-go" onClick={() => setSyncOpen(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="11" y="2" width="11" height="8" rx="1" stroke="#4da3ff" /><path d="M16.5 10v3m-3 0h6" stroke="#4da3ff" /><rect x="2" y="12" width="6" height="10" rx="1.5" stroke="#00ff41" /><path d="M10 16l2-2m-1-3 2-2" stroke="#00ff41" strokeDasharray="1 3" /></svg><span>{t('howto.private')}</span></button></div>
+          {/* 2026-12-06 owner: 'Last sync 1 day ago Undo it' sat under the Total number, looking out of place - now right after the Sync icon */}
+          <SyncUndoLine apps={apps} setApps={setApps} onOpenSync={() => setSyncOpen(true)} />
           {/* 2026-10-14 owner: Import next to Save backup - save and open are a pair */}
 
 

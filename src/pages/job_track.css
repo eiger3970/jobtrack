@@ -1987,3 +1987,8 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jt-req { color: #ffb300; font-size: .8rem; font-weight: 600; }
 .modal-content input.jt-missing { border-color: #ffb300; box-shadow: 0 0 0 1px #ffb300; }
 .jobtrack-page .jr-agov-tip b { color: var(--star, #f0eeff); }   /* 2026-12-06 owner: "The boomerang is good, the text isn't white" - icons stay green, both lines white */
+/* 2026-12-06 owner: the sync undo line sits in the toolbar after the Sync icon - small, grey, link-style buttons */
+.howto-strip .jt-sync-undo { margin: 0 0 0 .4rem; justify-content: flex-start; gap: .2rem .8rem; font-size: .8rem; color: #9a9ab0; }
+.howto-strip .jt-sync-undo .btn-secondary { background: none; border: 0; padding: 0 .2rem; min-height: 0; color: #00ff41; font-size: .8rem; text-decoration: underline; cursor: pointer; }
+/* 2026-12-06 owner: "I don't find the Find company or role" - it was phone-only; computers get it too, above the table */
+@media (min-width: 761px) { .jt-find-bar { display: block; position: static; } }
