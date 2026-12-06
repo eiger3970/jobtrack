@@ -2002,7 +2002,8 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 }
 
 .jt-find-toggle[aria-pressed="true"] { color: #00ff41; border-color: #00ff41; }
-@media (max-width: 760px) { .jt-find-toggle { display: none; } }   /* phones keep the always-there search bar */
+/* 2026-12-06 owner (phone app): "I see no search icon top right" - the icon on every screen size; the bar opens on tap */
+@media (max-width: 760px) { .jt-find-bar { display: none; } .jt-find-bar.jt-find-open { display: block; } }
 
 /* 2026-12-06 owner: sync error capture - code + Copy report / Send to developer */
 .jts-report { margin: .6rem 0; padding: .6rem .8rem; border: 1px solid #ffb020; border-radius: 8px; background: #1a1408; }
@@ -2019,3 +2020,14 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 .jt-sync-undo-btn:hover { color: #00ff41; border-color: #00ff41; }
 .jt-sync-undo-n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #ffb020; color: #03020a; font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center; }
 .jt-sync-undo-msg { white-space: nowrap; }
+
+.jt-sync-undo-ago { font-size: .75rem; color: #9a9ab0; white-space: nowrap; }
+@media (max-width: 760px) {   /* phone: the time sits small under the undo arrow, the row keeps its width */
+  .howto-strip .jt-sync-undo { position: relative; }
+  .jt-sync-undo-ago { position: absolute; top: calc(100% + 2px); left: 0; font-size: .62rem; }
+  .jobtrack-page:has(.jt-sync-undo-ago) .jt-quote { margin-top: 1.4rem !important; }   /* room for the time line */
+}
+/* 2026-12-06 owner: "Set a quota with text outside its box" on the phone */
+@media (max-width: 760px) { .quota-set-hint { display: none; } }   /* the example only fits on wide screens */
+
+.jt-find-input input[type=search] { border: 0 !important; outline: none !important; box-shadow: none !important; background: none !important; }   /* one box only, all screen sizes */

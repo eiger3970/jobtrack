@@ -585,6 +585,7 @@ export function SyncUndoLine({ apps, setApps, onOpenSync }: { apps: Application[
         {recent && <button type="button" className="jt-sync-undo-btn" onClick={undoIt} title={`Undo last sync (${ago(last.at)})`} aria-label={`Undo last sync (${ago(last.at)})`}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
         </button>}
+        {recent && <span className="jt-sync-undo-ago"><span className="jt-sync-undo-word">Synced </span>{ago(last.at)}</span>}
         {bin.length > 0 && <button type="button" className="jt-sync-undo-btn" onClick={onOpenSync} title={`Removed by sync: ${bin.length} - Restore`} aria-label={`Removed by sync: ${bin.length} - Restore`}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
           <span className="jt-sync-undo-n">{bin.length}</span>
