@@ -248,7 +248,8 @@ function JobRoomHelperContent({ rows, allApps, monthLabel, onUpdate, t, onSetup,
   // leaving this tab/window after picking a job = off to Job-Room by whatever route (link, own tab, other window)
   useEffect(() => {
     const away = () => { if (picked && !a.jobroomDone) { setVisited(true); if (KEEP) KEEP.visited = true } }
-    const vis = () => { if (document.visibilityState === 'hidden') away() }
+    // 2026-12-06 owner: "couldn't find Entered in Job-Room and had to scroll down" - back from Job-Room = scroll to it
+    const vis = () => { if (document.visibilityState === 'hidden') away(); else if (picked && !a.jobroomDone) toEntered() }
     document.addEventListener('visibilitychange', vis); window.addEventListener('blur', away)
     return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('blur', away) }
   })
@@ -436,6 +437,11 @@ function EaseCompare({ t, here, open }: { t: (k: string) => string; here: 'pc' |
   </details>
 }
 
+// 2026-12-06 owner: back from Job-Room, the Entered in Job-Room button comes to the middle of the screen (no hunting)
+function toEntered() {
+  setTimeout(() => { document.querySelector('.jr-entered')?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 400)
+}
+
 function AppFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; monthLabel: string; glow: boolean; onVisit: () => void }) {
   const [opened, setOpened] = useState(false)
   const m = { month: <b className="jr-month">{monthLabel}</b>, entered: <b className="jr-bmname">{t('jr.enteredBtn')}</b> }
@@ -443,7 +449,7 @@ function AppFill({ t, monthLabel, glow, onVisit }: { t: (k: string) => string; m
     let d = ''; try { d = localStorage.getItem(FILL_KEY) || '' } catch { /* private mode */ }
     if (!d) return
     onVisit(); setOpened(true)
-    void openJobRoomFill(JSON.parse(d), { btn: t('jr.app.formBtn'), ok: t('jr.app.ok'), fix: t('jr.app.fix'), noForm: t('jr.app.noForm'), noFormH: t('jr.app.noFormH'), noLogin: t('jr.app.noLogin'), noLoginH: t('jr.app.noLoginH'), noMenu: t('jr.app.noMenu'), loading: t('jr.app.loading'), slow: t('jr.app.slow'), agovTick: t('jr.app.agovTick'), agovBack: t(isAndroid() ? 'jr.app.agovBackA' : 'jr.app.agovBack') }, () => { /* back in JobTrack */ })
+    void openJobRoomFill(JSON.parse(d), { btn: t('jr.app.formBtn'), ok: t('jr.app.ok'), fix: t('jr.app.fix'), noForm: t('jr.app.noForm'), noFormH: t('jr.app.noFormH'), noLogin: t('jr.app.noLogin'), noLoginH: t('jr.app.noLoginH'), noMenu: t('jr.app.noMenu'), loading: t('jr.app.loading'), slow: t('jr.app.slow'), agovTick: t('jr.app.agovTick'), agovBack: t(isAndroid() ? 'jr.app.agovBackA' : 'jr.app.agovBack') }, () => toEntered())
   }
   return <p id="jr-step3" className={'jr-step' + (glow ? ' jr-glow jt-guidance-glow' : '')}><b className="jts-num">1.3.</b> <button type="button" className={opened ? 'btn-secondary' : 'btn btn-glow jt-guidance-glow'} onClick={open}>{t('jr.app.btn')}</button>
     {/* 2026-12-02 owner: courtesy pre-warning before the login - AGOV access says nothing, so JobTrack tells: back at the green tick, no OK, how to swipe */}
