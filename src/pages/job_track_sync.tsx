@@ -8,6 +8,7 @@ import SyncFlow from '../components/sync_flow'
 import { merge, baseOf, key, newRoom, newKey, linkFromHash, linkFromText, openLink, type Base, type MergeResult, type SyncLink } from '../lib/jobtrack_sync'
 import { adoptProfileFields, saveSnapshot, popSnapshot, snapshots, binRemoved, removedList, restoreRemoved, notePeer, peers, changedSince, ago, type Device, type DeviceKind } from '../lib/jobtrack_sync_safety'
 import { deviceId } from '../lib/ai_find'
+import { syncLog, syncReport, syncMailto, SYNC_CODES } from '../lib/sync_log'
 
 // 2026-10-14 owner: phone + desktop (also library computers) share one list.
 // Computer: Sync -> QR. Phone: Camera -> scan -> the page opens and syncs.
@@ -307,11 +308,16 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     const id = setInterval(() => {
       const secs = Math.ceil((deskEnd.current - Date.now()) / 1000)
       setDeskLeft(secs <= 60 ? Math.max(secs, 0) : null)
-      if (secs <= 0 && !import.meta.env.DEV) setState(st => (st === 'start' || st === 'waiting' ? 'lost' : st))
+      if (secs <= 0 && !import.meta.env.DEV) setState(st => { if (st === 'start' || st === 'waiting') { failAs('JT-SYNC-07'); return 'lost' } return st })
     }, 500)
     return () => clearInterval(id)
   }, [phone])
   const [withCv, setWithCv] = useState(false)
+  // 2026-12-06 owner: every failure gets a code + a report the person can copy or send (src/lib/sync_log.ts)
+  const [failCode, setFailCode] = useState(import.meta.env.DEV && window.location.hash === '#preview=synclost' ? 'JT-SYNC-03' : '')
+  const [copied, setCopied] = useState(false)
+  const failAs = (code: string, d?: string) => { setFailCode(code); setCopied(false); syncLog('FAIL ' + code, d) }
+  const side = phone ? (isApp() ? 'app' : 'phone browser') : 'computer'
   const hasCv = (() => { try { return localStorage.getItem('cvgen-data') !== null } catch { return false } })()
   // fresh values inside the socket callbacks
   const appsRef = useRef(apps); appsRef.current = apps
@@ -338,6 +344,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     adoptProfile(body.profile)
     notePeer(body.device)
     void linkRef.current?.send('result', { r, quota: quotaRef.current ?? body.quota ?? null, profile: readKey(ORP_PROFILE), device: me })
+    syncLog('synced', `${r.apps.length} jobs`)
     setResult(r); setState('done')
     try { sessionStorage.setItem(SYNCED_KEY, JSON.stringify({ at: Date.now(), n: r.apps.length })) } catch { /* private mode */ }
   }
@@ -346,7 +353,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     setGoing(true)
     void linkRef.current?.send('go', {})
     // no answer within 15 s: say so - nothing changed on this phone
-    setTimeout(() => setState(s => (s === 'preview' ? 'lost' : s)), 15000)
+    setTimeout(() => setState(s => { if (s === 'preview') { failAs('JT-SYNC-06'); return 'lost' } return s }), 15000)
   }
   function undo() {
     const snap = popSnapshot()
@@ -366,16 +373,18 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     // localhost preview only: the relay refuses localhost, so a failed connect would hide the QR
     // 2026-11-16: no developer preview ever joins a real sync (its sample jobs would spread to the other device)
     if (import.meta.env.DEV && window.location.hash.startsWith('#preview=')) return
-    let l: SyncLink | null = null, sent = false, gone = false, retry: ReturnType<typeof setTimeout> | undefined
+    let l: SyncLink | null = null, sent = false, gone = false, retry: ReturnType<typeof setTimeout> | undefined, met = false
     const role = phone ? 'phone' : 'computer'
+    syncLog('start', `${side}, try ${attempt + 1}`)
     // phone: no answer within 25 s -> say so, offer to try again
-    const timer = phone ? setTimeout(() => { if (!gone) setState(s => (s === 'done' || s === 'preview' || s === 'undone' ? s : 'lost')) }, 25000) : undefined
+    const timer = phone ? setTimeout(() => { if (!gone) setState(s => { if (s === 'done' || s === 'preview' || s === 'undone') return s; failAs(met ? 'JT-SYNC-04' : 'JT-SYNC-03'); return 'lost' }) }, 25000) : undefined
     openLink(link.room, link.key, role, {
-      open: () => {},
+      open: () => syncLog('server connected'),
       // computer: the relay closes idle sockets - reconnect quietly, the QR stays valid; the countdown decides when to give up
-      lost: () => { if (!phone) { if (!gone) retry = setTimeout(() => setAttempt(n => n + 1), 1000) } else setState(s => (s === 'done' || s === 'cleared' || s === 'undone' ? s : 'lost')) },
+      lost: why => { syncLog('server lost', why); if (!phone) { if (!gone) retry = setTimeout(() => setAttempt(n => n + 1), 1000) } else setState(s => { if (s === 'done' || s === 'cleared' || s === 'undone') return s; failAs(why.startsWith('handshake') ? 'JT-SYNC-01' : 'JT-SYNC-02', why); return 'lost' }) },
       peers: n => {
-        if (n >= 2) setLinked(true)
+        syncLog('devices in room', String(n))
+        if (n >= 2) { setLinked(true); met = true }
         if (phone && n >= 2 && !sent && l) {
           sent = true
           setState('syncing')
@@ -383,6 +392,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
         }
       },
       msg: (kind, body) => {
+        syncLog('received', kind)
         if (!phone && kind === 'list') {
           const r = merge(appsRef.current, loadBase(), body.apps ?? [], body.base ?? {})
           pending.current = { r, body }
@@ -396,13 +406,14 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
         if (!phone && kind === 'go') applyHere()
         if (phone && kind === 'preview') {
           const r: MergeResult = body.r
-          if (r.apps.length === 0 && appsRef.current.length === 0) { setState('lost'); return }
+          if (r.apps.length === 0 && appsRef.current.length === 0) { failAs('JT-SYNC-05'); setState('lost'); return }
           setBefore(body.before); setResult(r); setState('preview')
         }
         if (phone && kind === 'result') {
           const r: MergeResult = body.r
           // 2026-11-10 owner: a first scan showed "Synced" with 0 jobs and the next scans found them - an empty answer to an empty phone is not a success, offer the retry instead
-          if (r.apps.length === 0 && appsRef.current.length === 0) { setState('lost'); return }
+          if (r.apps.length === 0 && appsRef.current.length === 0) { failAs('JT-SYNC-05'); setState('lost'); return }
+          syncLog('synced', `${r.apps.length} jobs`)
           saveSnapshot(appsRef.current, loadBase())
           binRemoved(mineRemoved(r, appsRef.current))
           notePeer(body.device)
@@ -416,7 +427,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     }).then(x => {
       if (gone) { x.close(); return }
       l = x; linkRef.current = x
-    }).catch(() => { if (phone) setState('lost'); else if (!gone) retry = setTimeout(() => setAttempt(n => n + 1), 2000) })
+    }).catch(e => { syncLog('start failed', String(e?.message || e)); if (phone) { failAs('JT-SYNC-08', String(e?.message || e)); setState('lost') } else if (!gone) retry = setTimeout(() => setAttempt(n => n + 1), 2000) })
     return () => { gone = true; clearTimeout(timer); clearTimeout(retry); l?.close(); if (linkRef.current === l) linkRef.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [link, attempt])
@@ -479,6 +490,14 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
     <div className="jts-lost">
       {/* 2026-11-30 owner: "the message is unclear, users need to be clear what the machine is doing" - the head says what happened on THIS machine */}
       <p className="jts-lost-head jts-lost-say" role="status"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ffb020" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01" /></svg><span>{phone ? 'Phone: no answer from the computer - nothing was synced' : 'Computer: the QR closed after 30 s - no phone linked, nothing was synced'}</span></p>
+      {/* 2026-12-06 owner: capture the error - code on screen, report copied or sent in one tap */}
+      <div className="jts-report">
+        <p className="jts-report-code"><b>{failCode || 'JT-SYNC'}</b>{SYNC_CODES[failCode] ? ': ' + SYNC_CODES[failCode] : ''}</p>
+        <div className="jts-report-btns">
+          <button type="button" className="btn-secondary" onClick={() => { void navigator.clipboard?.writeText(syncReport(side, failCode, window.location.host || 'app')).then(() => setCopied(true)) }}>{copied ? 'Report copied' : 'Copy report'}</button>
+          <a className="btn-secondary" href={syncMailto(failCode, syncReport(side, failCode, window.location.host || 'app'))}>Send to developer</a>
+        </div>
+      </div>
       {/* 2026-11-10 owner: an image before 1. and 2., the text folded up by default */}
       {phone ? <div className="jts-hint"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4da3ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /><rect x="8" y="6" width="3" height="3" /><rect x="13" y="6" width="3" height="3" /><rect x="8" y="11" width="3" height="3" /><path d="M13 11h3v3" /></svg><b className="jts-num">1.</b><p>{L('Computer: is the QR still open? It closes after 30 s - New QR there, then scan again', 'Computer -> kworld.space/jobtrack -> Sync Telefon + Computer: ist der QR noch offen?', 'Ordinateur -> kworld.space/jobtrack -> Sync téléphone + ordinateur: le QR est-il encore ouvert?')}</p></div> : <div className="jts-hint"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#00ff41" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M9 8V6h2M15 8V6h-2M9 14v2h2M15 14v2h-2M10 11h4" /></svg><b className="jts-num">1.</b><p>Phone: open the camera first, then tap New QR below and scan it at once</p></div>}
       {/* 2026-12-02 owner: sync only worked after both browsers were refreshed and the phone browser restarted - say so first */}
@@ -526,6 +545,7 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
         {(state === 'start' || state === 'scan' || state === 'done' || state === 'undone' || state === 'lost') && <Safety phone={phone} apps={apps} setApps={setApps} canUndo={state !== 'done'} onUndo={undo} />}
         {state !== 'cleared' && <>
           {/* 2026-10-14 owner: same picture as /transfer - shared component, relay variant */}
+          {state !== 'lost' && <p className="jts-report-link"><a href={syncMailto('', syncReport(side, '', window.location.host || 'app'))}>Sync problem? Send report</a></p>}
           <p className="jts-private"><ShieldLink topic="transfers" iconOnly className="jts-private-link"><ShieldIcon size={22} />{L('Private and secure', 'Privat und sicher', 'Privé et sécurisé')}</ShieldLink></p>
           {link && state !== 'lost' && <p className="jts-match"><ShieldLink topic="transfers" point="words" iconOnly className="jts-words-link"><code className="jts-words">{words(link.room)}</code></ShieldLink></p>}
           <SyncFlow variant="relay" className="trx-flow jts-flow"
@@ -542,24 +562,34 @@ export default function JobTrackSync({ lang, apps, quota, setApps, setQuota, onC
 // 2026-12-05 owner: "Every sync can be undone, but how? ... make it easy, give it to them, don't make user think" -
 // one line on the main screen after a sync: Undo in one tap (7 days), and Restore when a sync removed something.
 export function SyncUndoLine({ apps, setApps, onOpenSync }: { apps: Application[]; setApps: (a: Application[]) => void; onOpenSync: () => void }) {
+  // 2026-12-06 owner: "Last sync 5 min ago Undo it messes up the phone app layout ... not always there" - now one small
+  // undo icon after the Sync icon, only for 24 h after a sync; tapping asks first. Undo stays in the Sync window for 7 days.
   const [msg, setMsg] = useState('')
   const snaps = snapshots()
-  const last = snaps[snaps.length - 1]
-  const recent = !!last && Date.now() - last.at < 7 * 864e5
-  const bin = removedList(apps)
+  const demo = import.meta.env.DEV && window.location.hash === '#preview=syncundo'
+  const last = demo ? { at: Date.now() - 600000, apps: [], base: {} } : snaps[snaps.length - 1]
+  const recent = !!last && Date.now() - last.at < 864e5
+  const bin = demo ? [{ at: Date.now(), app: apps[0] }] : removedList(apps)
+  useEffect(() => { if (!msg) return; const id = setTimeout(() => setMsg(''), 6000); return () => clearTimeout(id) }, [msg])
   if (!msg && !recent && !bin.length) return null
   function undoIt() {
+    if (!window.confirm(`Undo the sync from ${ago(last.at)}? This device goes back to ${last.apps.length} jobs.`)) return
     const snap = popSnapshot()
     if (!snap) return
     setApps(snap.apps); setBase(snap.base)
-    setMsg(`Sync undone: back to Total ${snap.apps.length} jobs`)
+    setMsg(`Sync undone: ${snap.apps.length} jobs`)
   }
   return (
-    <div className="jt-sync-undo" role="status">
-      {msg ? <span>{msg}</span> : <>
-        {recent && <span>Last sync {ago(last.at)} <button type="button" className="btn-secondary" onClick={undoIt}>Undo it</button></span>}
-        {bin.length > 0 && <button type="button" className="btn-secondary" onClick={onOpenSync}>Removed by sync ({bin.length}): Restore</button>}
+    <span className="jt-sync-undo" role="status">
+      {msg ? <span className="jt-sync-undo-msg">{msg}</span> : <>
+        {recent && <button type="button" className="jt-sync-undo-btn" onClick={undoIt} title={`Undo last sync (${ago(last.at)})`} aria-label={`Undo last sync (${ago(last.at)})`}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+        </button>}
+        {bin.length > 0 && <button type="button" className="jt-sync-undo-btn" onClick={onOpenSync} title={`Removed by sync: ${bin.length} - Restore`} aria-label={`Removed by sync: ${bin.length} - Restore`}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
+          <span className="jt-sync-undo-n">{bin.length}</span>
+        </button>}
       </>}
-    </div>
+    </span>
   )
 }

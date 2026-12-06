@@ -2003,3 +2003,19 @@ textarea.jr-ad { scroll-margin-top: 1rem; }
 
 .jt-find-toggle[aria-pressed="true"] { color: #00ff41; border-color: #00ff41; }
 @media (max-width: 760px) { .jt-find-toggle { display: none; } }   /* phones keep the always-there search bar */
+
+/* 2026-12-06 owner: sync error capture - code + Copy report / Send to developer */
+.jts-report { margin: .6rem 0; padding: .6rem .8rem; border: 1px solid #ffb020; border-radius: 8px; background: #1a1408; }
+.jts-report-code { margin: 0 0 .5rem; font-size: .9rem; color: #f0eeff; }
+.jts-report-code b { color: #ffb020; font-family: monospace; }
+.jts-report-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.jts-report-btns .btn-secondary { text-decoration: none; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; }
+.jts-report-link { margin: .4rem 0 0; text-align: center; font-size: .8rem; }
+.jts-report-link a { color: #9a9ab0; }
+
+/* 2026-12-06 owner: sync undo = small icons after the Sync icon, no text line (phone layout) */
+.howto-strip .jt-sync-undo { display: inline-flex; align-items: center; gap: .4rem; margin: 0; font-size: .8rem; color: #9a9ab0; }
+.jt-sync-undo-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid #2a2a3a; border-radius: 10px; background: none; color: #9a9ab0; cursor: pointer; }
+.jt-sync-undo-btn:hover { color: #00ff41; border-color: #00ff41; }
+.jt-sync-undo-n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #ffb020; color: #03020a; font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center; }
+.jt-sync-undo-msg { white-space: nowrap; }

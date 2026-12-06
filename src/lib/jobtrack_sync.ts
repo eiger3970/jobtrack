@@ -202,19 +202,19 @@ export interface SyncLink { send: (kind: string, body: unknown) => Promise<void>
 // Joins the room; onPeers(n) = how many browsers are in it, onMsg = a whole
 // unlocked message. A message that fails to unlock (wrong key) is dropped.
 export async function openLink(room: string, rawKey: string, role: 'computer' | 'phone', on: {
-  open: () => void; peers: (n: number) => void; msg: (kind: string, body: any) => void; lost: () => void
+  open: () => void; peers: (n: number) => void; msg: (kind: string, body: any) => void; lost: (why: string) => void
 }): Promise<SyncLink> {
   const k = await importKey(rawKey)
   const ws = new WebSocket(SIGNAL + room + '?role=' + role)
   let alive = true, failed = false
   const parts = new Map<string, string[]>()
-  const fail = () => { if (alive && !failed) { failed = true; on.lost() } }   // error + close both fire: report once
+  const fail = (why: string) => { if (alive && !failed) { failed = true; on.lost(why) } }   // error + close both fire: report once
   // 2026-11-30 owner (Firefox): sync hung with a blank WS status until Firefox restarted. Firefox opens one WebSocket to a
   // host at a time, so one stuck handshake queues every newer one behind it. A handshake not done in 6 s is cancelled.
-  const opening = setTimeout(() => { if (ws.readyState === WebSocket.CONNECTING) { try { ws.close() } catch { /* gone */ } fail() } }, 6000)
+  const opening = setTimeout(() => { if (ws.readyState === WebSocket.CONNECTING) { try { ws.close() } catch { /* gone */ } fail('handshake over 6 s') } }, 6000)
   ws.onopen = () => { clearTimeout(opening); on.open() }
-  ws.onerror = () => { clearTimeout(opening); fail() }
-  ws.onclose = () => { clearTimeout(opening); fail() }
+  ws.onerror = () => { clearTimeout(opening); fail('socket error') }
+  ws.onclose = ev => { clearTimeout(opening); fail(`closed ${ev.code}${ev.reason ? ' ' + ev.reason : ''}`) }
   ws.onmessage = async ev => {
     let m: any
     try { m = JSON.parse(ev.data) } catch { return }
